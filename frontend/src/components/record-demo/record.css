@@ -1,0 +1,206 @@
+/* SGFI athlete record. Geometry and timing copied from examples/payout-flow;
+   the look is SGFI's: royal blue accent, navy ink, restrained gold. */
+.sr {
+  & .ss-stage {
+    --ss-accent: #2155d6;
+    --ss-accent-soft: rgba(33, 85, 214, 0.1);
+    --sr-gold: #c39b3f;
+    --sr-gold-soft: #f8f0dc;
+    --sr-gold-text: #8a6a1f;
+    --sr-silver: #9aa6b8;
+    --sr-bronze: #b9773f;
+    --sr-ease: cubic-bezier(0.45, 0, 0.1, 1);
+    --sr-land: cubic-bezier(0.25, 0.8, 0.25, 1);
+    overflow: hidden;
+    border-radius: 14px;
+    background: #edf2fb;
+    --sr-font: "Source Sans 3 Variable", system-ui, sans-serif;
+    font: 12.5px/1.4 var(--sr-font);
+    color: #0e1a2e;
+  }
+
+  /* The gold's ground: a soft royal-blue light from the top right */
+  .sr-wash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(55% 65% at 100% 0%, rgba(33, 85, 214, 0.16), transparent 70%);
+  }
+
+  .sr-strong { font-weight: 600; }
+  .sr-muted { color: var(--ss-text); }
+  .sr-mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; letter-spacing: 0.01em; }
+
+  /* The profile: rises in centered, then slides aside for the certificate */
+  .sr-profile {
+    position: absolute;
+    top: 40px;
+    left: 170px;
+    display: grid;
+    gap: 0;
+    width: 300px;
+    height: 460px;
+    padding: 22px 22px 0;
+    border-radius: 12px;
+    background: var(--ss-surface);
+    box-shadow: var(--ss-shadow-hero);
+    align-content: start;
+    opacity: 0;
+    --sr-x: 0px;
+    --sr-y: 24px;
+    transform: translate(var(--sr-x), var(--sr-y));
+    will-change: transform;
+    transition: opacity 0.9s ease, transform 1.2s var(--sr-ease);
+  }
+  .sr-profile[data-in] { opacity: 1; --sr-y: 0px; }
+  .sr-profile[data-aside] { --sr-x: -130px; }
+
+  .sr-who { display: flex; align-items: center; gap: 12px; }
+  .sr-who__text { display: grid; gap: 2px; }
+  .sr-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+  .sr-id { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; color: var(--ss-text); line-height: 1.3; }
+
+  .sr-medals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .sr-medal {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 7px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--ss-canvas, #f5f6f8);
+  }
+  .sr-medal .sr-muted { grid-column: 2; font-size: 11px; }
+  .sr-medal__n {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .sr-dot { grid-row: 1 / span 2; width: 10px; height: 10px; border-radius: 50%; }
+  .sr-dot[data-medal='gold'] { background: var(--sr-gold); }
+  .sr-dot[data-medal='silver'] { background: var(--sr-silver); }
+  .sr-dot[data-medal='bronze'] { background: var(--sr-bronze); }
+
+  .sr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ss-line);
+  }
+
+  .sr-row { padding: 11px 0; border-bottom: 1px solid var(--ss-line-faint); }
+  .sr-row .ss-row { background: none; }
+  .sr-row--new .ss-row__title { font-weight: 600; }
+
+  .sr-gold.ss-badge { background: var(--sr-gold-soft); color: var(--sr-gold-text); }
+
+  /* Older results are filler: a small medal chip, no words */
+  .sr-chip { display: block; width: 26px; height: 8px; border-radius: 4px; opacity: 0.55; }
+  .sr-chip[data-medal='gold'] { background: var(--sr-gold); }
+  .sr-chip[data-medal='silver'] { background: var(--sr-silver); }
+  .sr-chip[data-medal='bronze'] { background: var(--sr-bronze); }
+
+  /* The certificate: arrives from the side it ends on, a beat after the profile moves */
+  .sr-cert {
+    position: absolute;
+    top: 40px;
+    left: 364px;
+    display: grid;
+    gap: 16px;
+    width: 236px;
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--ss-raised);
+    box-shadow: var(--ss-shadow-satellite);
+    opacity: 0;
+    transform: translateX(32px);
+    will-change: transform;
+    transition: opacity 0.8s ease 0.2s, transform 1.1s var(--sr-ease) 0.2s;
+  }
+  .sr-cert[data-in] { opacity: 1; transform: translateX(0); transition-timing-function: ease, var(--sr-land); }
+
+  .sr-cert > * {
+    position: relative;
+    opacity: 0;
+    transform: translateY(8px);
+    will-change: transform;
+    transition: opacity 0.6s ease, transform 0.9s var(--sr-ease);
+    transition-delay: calc(0.45s + var(--i) * 70ms);
+  }
+  .sr-cert[data-in] > * { opacity: 1; transform: translateY(0); transition-timing-function: ease, var(--sr-land); }
+
+  .sr-cert__head { display: flex; align-items: center; gap: 10px; }
+  .sr-cert__mark {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--sr-gold-soft);
+    color: var(--sr-gold);
+  }
+
+  .sr-cert__body { display: grid; gap: 14px; }
+  .sr-qr {
+    display: block;
+    width: 88px;
+    height: 88px;
+    color: #0a1d3d;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px var(--ss-line);
+  }
+
+  .sr-fields { display: grid; }
+  .sr-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 34px;
+    border-top: 1px solid var(--ss-line-faint);
+  }
+
+  /* One status, one place: Issuing (a pending ring) becomes Verified (a filled
+     check) in a quick colour change, so blue never muddies on its way to green */
+  .sr-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    border-radius: 9px;
+    color: var(--ss-accent);
+    background: var(--ss-accent-soft);
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .sr-status[data-verified] { color: var(--ss-success-text, #17804a); background: #e3f4ea; }
+  .sr-status .ss-roll { text-box: trim-both cap alphabetic; }
+
+
+  /* Phone column: the certificate sits below its result, overlapping the
+     profile's filler rows; type stays at design size */
+  & .ss-stage[data-layout='compact'] .sr-profile { left: 16px; top: 24px; width: 326px; height: 640px; }
+  & .ss-stage[data-layout='compact'] .sr-profile[data-aside] { --sr-x: 0px; }
+  & .ss-stage[data-layout='compact'] .sr-cert { left: 40px; top: 312px; width: 302px; }
+  & .ss-stage[data-layout='compact'] .sr-cert__body { grid-template-columns: 96px 1fr; align-items: center; }
+  & .ss-stage[data-layout='compact'] .sr-qr { width: 96px; height: 96px; }
+  & .ss-stage[data-layout='compact'] .sr-field { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: 46px; }
+  & .ss-stage[data-layout='compact'] .sr-field .sr-muted { font-size: 11px; }
+}
+
+.sr-status .ss-check__ring { stroke: rgba(33, 85, 214, 0.35); }
+.sr-status .ss-check__arc { stroke: #2155d6; }
+.sr-status[data-verified] .ss-check__fill { fill: #17804a; }
+.sr-status[data-verified] .ss-check__tick { stroke: #fff; }
