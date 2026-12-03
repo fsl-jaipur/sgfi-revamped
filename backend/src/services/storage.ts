@@ -5,17 +5,24 @@ import { env } from "../config/env.js";
 import { uploadRoot } from "../middleware/upload.js";
 
 // Where uploaded images and documents live.
-//   CLOUDINARY_URL set   → Cloudinary (staging/production: survives redeploys,
+//   Cloudinary configured (CLOUDINARY_URL, or CLOUDINARY_CLOUD_NAME +
+//   CLOUDINARY_API_KEY + CLOUDINARY_API_SECRET) → Cloudinary (staging/production: survives redeploys,
 //                          served from Cloudinary's CDN). The document stores the
 //                          full https URL and the Cloudinary id.
-//   CLOUDINARY_URL empty → UPLOAD_DIR on local disk (development), served by
+//   not configured       → UPLOAD_DIR on local disk (development), served by
 //                          this API at /uploads/<kind>/<filename>.
 
 export type Kind = "media" | "files";
 export type Stored = { url: string | null; storageId: string | null };
 
-export const useCloudinary = Boolean(env.cloudinaryUrl);
-if (useCloudinary) cloudinary.config({ secure: true }); // reads CLOUDINARY_URL from the environment
+const separateKeys = Boolean(env.cloudinaryCloudName && env.cloudinaryApiKey && env.cloudinaryApiSecret);
+export const useCloudinary = Boolean(env.cloudinaryUrl) || separateKeys;
+if (separateKeys) {
+  cloudinary.config({ cloud_name: env.cloudinaryCloudName, api_key: env.cloudinaryApiKey, api_secret: env.cloudinaryApiSecret, secure: true });
+} else if (useCloudinary) {
+  cloudinary.config({ secure: true }); // reads CLOUDINARY_URL from the environment
+}
+if (useCloudinary) console.log(`[storage] uploads go to Cloudinary (folder "${env.cloudinaryFolder}")`);
 
 const FOLDER = env.cloudinaryFolder;
 
