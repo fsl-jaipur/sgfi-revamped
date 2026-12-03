@@ -38,6 +38,12 @@ html[lang="hi"] {
   --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* English pages show Devanagari only in the language switch ("हिन्दी"). Draw it
+   with the system font so English pages don't download the 100 KB Mukta file. */
+html[lang="en"] [lang="hi"] {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;

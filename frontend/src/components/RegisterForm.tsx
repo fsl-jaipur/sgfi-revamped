@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { CheckCircle2, Info } from "lucide-react";
 import type { Dictionary } from "@/i18n/config";
-import { contact, registrationSports } from "@/lib/site";
+import { registrationSports } from "@/lib/site";
 
 type Errors = Record<string, string>;
 
@@ -12,7 +12,8 @@ type Errors = Record<string, string>;
  * page says so. Phase 2 connects it to the registration API, OTP and Player ID.
  * Aadhaar is deliberately not collected here (Blueprint §3).
  */
-export function RegisterForm({ t }: { t: Dictionary }) {
+/** email and whatsapp come from Site settings in the admin. */
+export function RegisterForm({ t, email, whatsapp }: { t: Dictionary; email: string; whatsapp: string }) {
   const r = t.register;
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
@@ -64,8 +65,8 @@ export function RegisterForm({ t }: { t: Dictionary }) {
         <h2 className="mt-4 text-2xl font-bold text-navy-900">{r.successTitle}</h2>
         <p className="mx-auto mt-3 max-w-lg text-ink-soft">{r.successBody}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <a className="btn btn-primary" href={contact.whatsappHref}>{r.whatsapp}</a>
-          <a className="btn btn-outline" href={`mailto:${contact.email}`}>{contact.email}</a>
+          <a className="btn btn-primary" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}>{r.whatsapp}</a>
+          <a className="btn btn-outline" href={`mailto:${email}`}>{email}</a>
         </div>
       </div>
     );

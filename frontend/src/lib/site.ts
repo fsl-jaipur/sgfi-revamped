@@ -1,18 +1,10 @@
-// Site-wide data that isn't copy: contact details, media, and the sample
-// tables carried over from the old static site. Phase 1 moves the content
-// into the CMS; Phase 2 replaces sample tables with live data.
+// Site-wide data that isn't content: the site origin, the logo and portrait
+// paths, the registration sport list and the sample Player ID record (the
+// Player ID verification demo until Phase 2). Contact details live in the CMS
+// (Site settings).
 
 // Public origin of this deployment (staging and production differ). No trailing slash.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://studentgames.ind.in").replace(/\/$/, "");
-
-export const contact = {
-  phone: "+91 96603 21081",
-  phoneHref: "tel:+919660321081",
-  whatsapp: "+91 88902 72222",
-  whatsappHref: "https://wa.me/918890272222",
-  email: "studentgameindia@gmail.com",
-  facebook: "https://www.facebook.com/STUDENTGAMESFEDERATIONOFINDIA/",
-};
 
 // Self-hosted media in /public/images, served through next/image as AVIF/WebP.
 // The originals came from the old site's /assets/images (see
@@ -98,25 +90,6 @@ export const associations = [
   { state: "Telangana", unit: "SGFI Telangana State Unit", no: "SGFI/TS/018", region: "South", head: "K. Sravan Kumar" },
   { state: "Kerala", unit: "SGFI Kerala State Unit", no: "SGFI/KL/010", region: "South", head: "Meera Pillai" },
 ] as const;
-
-export const splTable = [
-  { team: "North Zone Titans", p: 5, w: 4, l: 1, nrr: "+1.24", pts: 8 },
-  { team: "West Zone Warriors", p: 5, w: 4, l: 1, nrr: "+0.87", pts: 8 },
-  { team: "South Zone Strikers", p: 5, w: 3, l: 2, nrr: "+0.32", pts: 6 },
-  { team: "East Zone Falcons", p: 5, w: 2, l: 3, nrr: "-0.18", pts: 4 },
-  { team: "Central Zone Kings", p: 5, w: 1, l: 4, nrr: "-0.61", pts: 2 },
-  { team: "Capital Zone Royals", p: 5, w: 1, l: 4, nrr: "-1.02", pts: 2 },
-];
-
-export const splFixtures = [
-  { date: "12 Sep 2026", fixture: "North Zone Titans vs Capital Zone Royals", venue: "Jaipur", time: "2:00 PM" },
-  { date: "14 Sep 2026", fixture: "West Zone Warriors vs Central Zone Kings", venue: "Ahmedabad", time: "2:00 PM" },
-  { date: "16 Sep 2026", fixture: "South Zone Strikers vs East Zone Falcons", venue: "Bengaluru", time: "10:00 AM" },
-  { date: "19 Sep 2026", fixture: "North Zone Titans vs West Zone Warriors", venue: "Jaipur", time: "2:00 PM" },
-  { date: "21 Sep 2026", fixture: "Semi-Final 1", venue: "TBD", time: "TBD" },
-  { date: "22 Sep 2026", fixture: "Semi-Final 2", venue: "TBD", time: "TBD" },
-  { date: "26 Sep 2026", fixture: "SPL Season 4 Final", venue: "TBD", time: "TBD" },
-];
 
 export const reviews = [
   { name: "Rohit Meena", place: "Jaipur, Rajasthan", sport: "kabaddi", stars: 5, text: "My son played his first inter-school kabaddi match through SGFI and came home grinning ear to ear. The organisation on match day was better than I expected — on time, well refereed, no chaos." },

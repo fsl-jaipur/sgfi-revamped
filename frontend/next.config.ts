@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
   // automatic redirect is off and src/middleware.ts adds the slash to public pages.
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,
+  experimental: {
+    // The site's CSS is small (~27 KB); inlining it removes five render-blocking
+    // requests, which was the largest delay before the hero renders on mobile.
+    inlineCss: true,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [390, 640, 828, 1080, 1280, 1600, 1920],

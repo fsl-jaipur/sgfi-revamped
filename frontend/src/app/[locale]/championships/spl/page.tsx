@@ -1,6 +1,5 @@
 import { getDictionary, href, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
-import { splFixtures, splTable } from "@/lib/site";
 import { CtaBand, PageHeader, SectionHeading } from "@/components/ui";
 import { Breadcrumbs } from "@/components/content";
 
@@ -42,63 +41,10 @@ export default async function SplPage({ params }: Props) {
       </section>
 
       <section className="bg-white py-16 md:py-20">
-        <div className="container-site grid gap-12 lg:grid-cols-2">
-          <div>
-            <h2 className="display text-[34px] text-navy-900">{s.tableTitle}</h2>
-            <div className="card table-wrap mt-6">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{s.tableCols.pos}</th>
-                    <th scope="col">{s.tableCols.team}</th>
-                    <th scope="col" className="!text-right">{s.tableCols.p}</th>
-                    <th scope="col" className="!text-right">{s.tableCols.w}</th>
-                    <th scope="col" className="!text-right">{s.tableCols.l}</th>
-                    <th scope="col" className="!text-right">{s.tableCols.nrr}</th>
-                    <th scope="col" className="!text-right">{s.tableCols.pts}</th>
-                  </tr>
-                </thead>
-                <tbody className="tabular-nums">
-                  {splTable.map((r, i) => (
-                    <tr key={r.team} className={i < 4 ? "" : "text-muted"}>
-                      <td>{i + 1}</td>
-                      <td className="font-semibold text-navy-900">{r.team}</td>
-                      <td className="text-right">{r.p}</td>
-                      <td className="text-right">{r.w}</td>
-                      <td className="text-right">{r.l}</td>
-                      <td className="text-right">{r.nrr}</td>
-                      <td className="text-right font-bold">{r.pts}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-sm text-muted">{s.tableNote}</p>
-          </div>
-          <div>
-            <h2 className="display text-[34px] text-navy-900">{s.fixturesTitle}</h2>
-            <div className="card table-wrap mt-6">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{s.fixtureCols.date}</th>
-                    <th scope="col">{s.fixtureCols.fixture}</th>
-                    <th scope="col">{s.fixtureCols.venue}</th>
-                    <th scope="col">{s.fixtureCols.time}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {splFixtures.map((f) => (
-                    <tr key={f.date + f.fixture}>
-                      <td className="tabular-nums">{f.date}</td>
-                      <td className="font-semibold text-navy-900">{f.fixture}</td>
-                      <td>{f.venue}</td>
-                      <td>{f.time}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+        <div className="container-site">
+          <div className="card flex flex-col gap-3 p-7 md:p-10">
+            <h2 className="display text-[30px] text-navy-900 md:text-[34px]">{s.liveTitle}</h2>
+            <p className="max-w-2xl text-lg text-ink-soft">{s.liveBody}</p>
           </div>
         </div>
       </section>
