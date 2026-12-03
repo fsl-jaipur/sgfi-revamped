@@ -143,7 +143,7 @@ function Relation({ field, value, onChange, errors, path }: Props & { field: Ext
 }
 
 // ── Uploads ────────────────────────────────────────────────────────────────
-type UploadDoc = { id: string; filename: string; title?: { en?: string } | string; alt?: { en?: string } };
+type UploadDoc = { id: string; filename: string; url?: string | null; title?: { en?: string } | string; alt?: { en?: string } };
 
 export function UploadForm({ kind, onDone }: { kind: "media" | "files"; onDone: (doc: UploadDoc) => void }) {
   const id = useId();
@@ -236,10 +236,10 @@ function UploadInput({ field, value, onChange, errors, path }: Props & { field: 
         {doc && field.to === "media" && (
           // Admin preview: original file, small.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={uploadUrl("media", doc.filename)} alt={doc.alt?.en ?? ""} className="h-20 w-28 rounded-[8px] border border-line object-cover" />
+          <img src={uploadUrl("media", doc)} alt={doc.alt?.en ?? ""} className="h-20 w-28 rounded-[8px] border border-line object-cover" />
         )}
         {doc && field.to === "files" && (
-          <a href={uploadUrl("files", doc.filename)} className="font-semibold text-royal-700 underline">{name}</a>
+          <a href={uploadUrl("files", doc)} className="font-semibold text-royal-700 underline">{name}</a>
         )}
         {!doc && <span className="text-muted">Nothing selected</span>}
         <button type="button" className="btn btn-outline !min-h-11" onClick={() => setMode(mode === "upload" ? "none" : "upload")}>Upload new</button>

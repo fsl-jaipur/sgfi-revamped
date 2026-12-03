@@ -133,5 +133,10 @@ export function mediaSrc(m: { url?: string | null } | null | undefined): string 
   return m?.url ?? null;
 }
 
+/** Absolute URL for structured data and sharing: uploads on Cloudinary already are. */
+export function absoluteUrl(url: string, siteUrl: string): string {
+  return /^https?:\/\//.test(url) ? url : `${siteUrl}${url}`;
+}
+
 /** True when a value is still an "[SGFI to provide: …]" placeholder. */
 export const isPlaceholder = (value: string | null | undefined) => Boolean(value?.startsWith("[SGFI to provide"));

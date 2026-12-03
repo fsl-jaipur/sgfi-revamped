@@ -20,6 +20,10 @@ export const Media = defineCollection(
   },
   {
     filename: { type: String, required: true, unique: true },
+    /** Full URL when stored on Cloudinary; empty for files on local disk. */
+    url: String,
+    /** "<resource type>:<Cloudinary public id>", used to delete the file. */
+    storageId: String,
     mimeType: String,
     filesize: Number,
     width: Number,

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, Trash2 } from "lucide-react";
-import { api, ApiError, type FieldErrors } from "../../../_lib/api";
+import { api, ApiError, uploadUrl, type FieldErrors } from "../../../_lib/api";
 import { useMeta } from "../../../_lib/meta";
 import { FieldInput, UploadForm, blank } from "../../../_lib/fields";
 import { SITE_PATHS, type Values } from "../../../_lib/types";
@@ -92,7 +92,7 @@ export default function EditPage() {
   };
 
   const sitePath = !isNew && values.slug && (!def.drafts || values.status === "published") ? SITE_PATHS[def.slug]?.(values) : null;
-  const preview = def.upload && values.filename ? `/uploads/${def.upload === "image" ? "media" : "files"}/${encodeURIComponent(values.filename)}` : null;
+  const preview = def.upload && values.filename ? uploadUrl(def.upload === "image" ? "media" : "files", { filename: String(values.filename), url: values.url as string | undefined }) : null;
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); save(def.drafts ? "published" : undefined); }} noValidate>

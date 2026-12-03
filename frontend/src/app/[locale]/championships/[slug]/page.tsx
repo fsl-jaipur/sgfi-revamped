@@ -4,7 +4,7 @@ import { CalendarDays, FileDown, MapPin, Trophy } from "lucide-react";
 import { getDictionary, href, locales, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { SITE_URL } from "@/lib/site";
-import { asDoc, asFile, asMedia, getAlbums, getChampionship, mediaSrc, slugsOf, type Game } from "@/lib/cms";
+import { absoluteUrl, asDoc, asFile, asMedia, getAlbums, getChampionship, mediaSrc, slugsOf, type Game } from "@/lib/cms";
 import { formatRange } from "@/lib/format";
 import { CtaBand, PageHeader } from "@/components/ui";
 import { Breadcrumbs, CmsImage, Maybe, RichText } from "@/components/content";
@@ -55,7 +55,7 @@ export default async function ChampionshipPage({ params }: Props) {
     ...(c.venue ? { location: { "@type": "Place", name: c.venue, address: c.venue } } : {}),
     ...(sport ? { sport: sport.name } : {}),
     organizer: { "@type": "SportsOrganization", name: "Student Games Federation of India", url: SITE_URL },
-    ...(asMedia(c.cover) ? { image: `${SITE_URL}${mediaSrc(asMedia(c.cover))}` } : {}),
+    ...(asMedia(c.cover) ? { image: absoluteUrl(mediaSrc(asMedia(c.cover))!, SITE_URL) } : {}),
   };
 
   return (

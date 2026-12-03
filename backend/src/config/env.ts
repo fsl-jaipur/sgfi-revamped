@@ -17,6 +17,10 @@ export const env = {
   frontendUrl: (process.env.FRONTEND_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   revalidateSecret: process.env.REVALIDATE_SECRET ?? "",
   uploadDir: process.env.UPLOAD_DIR ?? "uploads",
+  /** cloudinary://<key>:<secret>@<cloud>. When set, uploads go to Cloudinary instead of uploadDir. */
+  cloudinaryUrl: process.env.CLOUDINARY_URL ?? "",
+  /** Top-level Cloudinary folder; use a different one per environment (sgfi-staging, sgfi). */
+  cloudinaryFolder: process.env.CLOUDINARY_FOLDER || "sgfi",
   smtp: {
     host: process.env.SMTP_HOST ?? "",
     port: Number(process.env.SMTP_PORT ?? 587),

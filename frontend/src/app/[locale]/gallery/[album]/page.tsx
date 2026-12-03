@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { getDictionary, href, locales, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { SITE_URL } from "@/lib/site";
-import { asDoc, asMedia, getAlbum, mediaSrc, slugsOf, type Championship } from "@/lib/cms";
+import { absoluteUrl, asDoc, asMedia, getAlbum, mediaSrc, slugsOf, type Championship } from "@/lib/cms";
 import { fill } from "@/lib/format";
 import { PageHeader } from "@/components/ui";
 import { Breadcrumbs, Maybe } from "@/components/content";
@@ -49,7 +49,7 @@ export default async function AlbumPage({ params }: Props) {
     "@type": "ImageGallery",
     name: a.title,
     url: `${SITE_URL}${href(locale, `/gallery/${album}`)}`,
-    image: photos.map((p) => ({ "@type": "ImageObject", contentUrl: `${SITE_URL}${p.src}`, description: p.alt })),
+    image: photos.map((p) => ({ "@type": "ImageObject", contentUrl: absoluteUrl(p.src, SITE_URL), description: p.alt })),
   };
 
   return (

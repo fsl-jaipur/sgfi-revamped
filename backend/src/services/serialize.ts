@@ -1,5 +1,6 @@
 import type { Types } from "mongoose";
 import { registry, type Field } from "../models/define.js";
+import { fileUrl } from "./storage.js";
 
 // Turns stored documents into API JSON.
 //   toAdmin  — raw values ({ en, hi } kept), relations as ids: for the edit form.
@@ -10,9 +11,6 @@ export type Locale = "en" | "hi";
 type Doc = Record<string, any>;
 
 const idOf = (v: unknown): string | null => (v == null ? null : typeof v === "object" && "_id" in (v as Doc) ? String((v as Doc)._id) : String(v as Types.ObjectId));
-
-/** Public URL of an uploaded file, served by the backend (and proxied by the site). */
-export const uploadUrl = (kind: "media" | "files", filename: string) => `/uploads/${kind}/${encodeURIComponent(filename)}`;
 
 function base(doc: Doc): Doc {
   const { _id, __v, _key, passwordHash, loginAttempts, lockUntil, ...rest } = doc;
@@ -74,7 +72,7 @@ function eachRef(fields: Field[], doc: Doc, fn: (to: string, get: () => unknown,
 }
 
 function publicUpload(to: "media" | "files", d: Doc, locale: Locale): Doc {
-  const common = { id: String(d._id), url: uploadUrl(to, d.filename), filename: d.filename, filesize: d.filesize ?? null, mimeType: d.mimeType ?? null };
+  const common = { id: String(d._id), url: fileUrl(to, d as { filename: string; url?: string }), filename: d.filename, filesize: d.filesize ?? null, mimeType: d.mimeType ?? null };
   return to === "media"
     ? { ...common, alt: pick(d.alt, locale) ?? "", width: d.width ?? null, height: d.height ?? null, credit: d.credit || null, creditUrl: d.creditUrl || null }
     : { ...common, title: pick(d.title, locale) ?? d.filename };

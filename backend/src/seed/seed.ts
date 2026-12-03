@@ -14,7 +14,7 @@ import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { imageSize } from "image-size";
 import { connectDb, disconnectDb } from "../db/connect.js";
-import { uploadRoot } from "../middleware/upload.js";
+import { removeUpload, saveUpload, useCloudinary } from "../services/storage.js";
 import {
   Championship, Game, GalleryAlbum, Homepage, Leadership, Media, News, Page, SiteSettings, StateAssociation, Testimonial, User,
 } from "../models/index.js";
@@ -30,11 +30,13 @@ const log = (m: string) => console.log(`[seed] ${m}`);
 type PhotoInfo = { alt: { en: string; hi: string }; credit: string; creditUrl: string; legacyKey?: string };
 const PHOTOS = photos as unknown as Record<string, PhotoInfo>;
 
-/** Copies an image from SEED_IMAGES_DIR into uploads and records it in Media.
- *  Credits and alt text for stand-in photos come from photos.json. If the
- *  source file has changed since the last seed (e.g. a placeholder replaced by
- *  a real photo), the stored file is swapped under a new name (uploads are
- *  cached as immutable) and every page that links to it picks it up. */
+/** Stores an image from SEED_IMAGES_DIR (on Cloudinary when CLOUDINARY_URL is
+ *  set, else in UPLOAD_DIR) and records it in Media. Credits and alt text for
+ *  stand-in photos come from photos.json. The stored file is replaced, under a
+ *  new name since uploads are cached as immutable, when the source file has
+ *  changed (e.g. a placeholder swapped for a real photo) or when it was stored
+ *  in the other place (e.g. seeded locally, now on Cloudinary). Pages that
+ *  link to it keep working because the Media record keeps its id. */
 async function image(publicPath: string, en: string, hi?: string) {
   const rel = publicPath.replace(/^\/images\//, "");
   const base = path.basename(rel);
@@ -45,16 +47,17 @@ async function image(publicPath: string, en: string, hi?: string) {
     alt: info ? info.alt : { en, hi },
     ...(info ? { credit: info.credit, creditUrl: info.creditUrl } : {}),
   };
-  const existing = await Media.findOne({ seedKey: { $in: [rel, ...(info?.legacyKey ? [info.legacyKey] : [])] } }).lean<{ _id: mongoose.Types.ObjectId; filename: string; filesize?: number; seedKey: string }>();
-  if (existing && existing.filesize === buf.length && existing.seedKey === rel) return existing._id;
+  const existing = await Media.findOne({ seedKey: { $in: [rel, ...(info?.legacyKey ? [info.legacyKey] : [])] } }).lean<{ _id: mongoose.Types.ObjectId; filename: string; filesize?: number; seedKey: string; url?: string; storageId?: string }>();
+  const storedHere = existing && Boolean(existing.url) === useCloudinary;
+  if (existing && storedHere && existing.filesize === buf.length && existing.seedKey === rel) return existing._id;
   const filename = `${path.basename(base, ext)}-${crypto.randomBytes(3).toString("hex")}${ext}`;
-  await fs.writeFile(path.join(uploadRoot, "media", filename), buf);
+  const stored = await saveUpload("media", filename, buf);
   const { width, height } = imageSize(buf);
   const mime = ext === ".png" ? "image/png" : "image/jpeg";
-  const file = { filename, mimeType: mime, filesize: buf.length, width, height, seedKey: rel };
+  const file = { filename, ...stored, mimeType: mime, filesize: buf.length, width, height, seedKey: rel };
   if (existing) {
     await Media.updateOne({ _id: existing._id }, { $set: { ...file, ...fields } });
-    await fs.rm(path.join(uploadRoot, "media", existing.filename), { force: true });
+    await removeUpload("media", existing);
     log(`updated image ${rel}`);
     return existing._id;
   }
@@ -145,9 +148,9 @@ async function seed() {
     const dummyIcon = icon?.seedKey?.startsWith("sports/");
     await Game.updateOne({ slug: key }, { $set: { symbol: SYMBOL[key], ...(dummyIcon ? { icon: null } : {}), ...(FEATURED.has(key) ? { featured: true } : {}) } });
   }
-  for (const m of await Media.find({ seedKey: /^sports\// }).lean<{ _id: mongoose.Types.ObjectId; filename: string }[]>()) {
+  for (const m of await Media.find({ seedKey: /^sports\// }).lean<{ _id: mongoose.Types.ObjectId; filename: string; storageId?: string }[]>()) {
     if (await Game.exists({ icon: m._id })) continue;
-    await fs.rm(path.join(uploadRoot, "media", m.filename), { force: true });
+    await removeUpload("media", m);
     await Media.deleteOne({ _id: m._id });
   }
   log(`${Object.keys(games).length} games`);

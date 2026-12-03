@@ -1,5 +1,3 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
 import { registry, type CollectionDef, type Field } from "../models/define.js";
@@ -7,7 +5,7 @@ import { validateFields } from "../services/validate.js";
 import { toAdmin } from "../services/serialize.js";
 import { audit, titleOf } from "../services/audit.js";
 import { revalidateSite } from "../services/revalidate.js";
-import { uploadRoot } from "../middleware/upload.js";
+import { fileUrl, removeUpload } from "../services/storage.js";
 
 // Admin CRUD for every collection, driven by the model's field list.
 
@@ -66,7 +64,7 @@ export async function list(req: Request, res: Response) {
       id: String(d._id),
       title: cell(def.fields.find((f) => f.name === def.titleField), d[def.titleField]) || d.filename || String(d._id),
       status: d.status ?? null,
-      thumb: def.upload === "image" ? `/uploads/media/${encodeURIComponent(d.filename)}` : null,
+      thumb: def.upload === "image" ? fileUrl("media", d) : null,
       columns: Object.fromEntries(def.listColumns.map((c) => [c, cell(def.fields.find((f) => f.name === c), d[c] ?? (c === "updatedAt" || c === "createdAt" ? d[c] : undefined))])),
     })),
     total,
@@ -79,7 +77,9 @@ export async function getOne(req: Request, res: Response) {
   const { def, model } = entryFor(req);
   const doc = await model.findById(req.params.id).lean();
   if (!doc) return void res.status(404).json({ error: "Not found." });
-  res.json({ doc: toAdmin(doc as any, def.fields) });
+  const out = toAdmin(doc as any, def.fields);
+  if (def.upload) out.url = fileUrl(def.upload === "image" ? "media" : "files", doc as any);
+  res.json({ doc: out });
 }
 
 async function prepare(def: CollectionDef, body: Record<string, unknown>, isCreate: boolean) {
@@ -136,8 +136,7 @@ export async function remove(req: Request, res: Response) {
   const doc = await model.findByIdAndDelete(req.params.id).lean();
   if (!doc) return void res.status(404).json({ error: "Not found." });
   if (def.upload) {
-    const kind = def.upload === "image" ? "media" : "files";
-    await fs.rm(path.join(uploadRoot, kind, path.basename((doc as any).filename)), { force: true });
+    await removeUpload(def.upload === "image" ? "media" : "files", doc as any);
   }
   await audit(req.user, "delete", def.slug, String(req.params.id), titleOf(doc as any, def.titleField));
   if (!def.private) revalidateSite();

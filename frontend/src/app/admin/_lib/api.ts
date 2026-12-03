@@ -34,4 +34,6 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   return body as T;
 }
 
-export const uploadUrl = (kind: "media" | "files", filename: string) => `/uploads/${kind}/${encodeURIComponent(filename)}`;
+/** Where an uploaded file is served: its Cloudinary URL, or the /uploads proxy (local disk). */
+export const uploadUrl = (kind: "media" | "files", doc: { filename: string; url?: string | null }) =>
+  doc.url || `/uploads/${kind}/${encodeURIComponent(doc.filename)}`;

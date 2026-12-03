@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { getDictionary, href, locales, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { SITE_URL, media as siteMedia } from "@/lib/site";
-import { asMedia, getNews, getNewsPost, mediaSrc, slugsOf } from "@/lib/cms";
+import { absoluteUrl, asMedia, getNews, getNewsPost, mediaSrc, slugsOf } from "@/lib/cms";
 import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/ui";
 import { Breadcrumbs, CmsImage, RichText } from "@/components/content";
@@ -49,7 +49,7 @@ export default async function NewsPostPage({ params }: Props) {
     dateModified: post.updatedAt,
     inLanguage: locale === "hi" ? "hi-IN" : "en-IN",
     mainEntityOfPage: `${SITE_URL}${href(locale, `/news/${slug}`)}`,
-    image: [`${SITE_URL}${cover ?? siteMedia.logo}`],
+    image: [absoluteUrl(cover ?? siteMedia.logo, SITE_URL)],
     author: { "@type": "Organization", name: "Student Games Federation of India", url: SITE_URL },
     publisher: { "@type": "Organization", name: "Student Games Federation of India", logo: { "@type": "ImageObject", url: `${SITE_URL}${siteMedia.logo}` } },
     ...(post.excerpt ? { description: post.excerpt } : {}),
