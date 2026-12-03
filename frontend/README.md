@@ -117,14 +117,15 @@ Fonts are self-hosted via Fontsource: Barlow Condensed (display), Source Sans 3
 ## Still to do before Phase 1 sign-off
 
 - **Images:** nothing loads from `studentgames.ind.in` any more.
-  - The homepage hero, the about-section photo and the gallery use openly licensed
-    stand-in photos from Wikimedia Commons (credits in `backend/src/seed/photos.json`,
-    shown next to each photo and on `/photo-credits`). Replace them with SGFI's own
-    photos in the admin's Media library; keep a credit on any photo SGFI didn't take.
+  - The logo, the leadership portraits and the gallery photos are SGFI's own, restored
+    from the old site's backup.
+  - The homepage hero and the about-section photo are openly licensed stand-ins from
+    Wikimedia Commons (credits in `backend/src/seed/photos.json`, shown next to each
+    photo and on `/photo-credits`). Replace them with SGFI's own photos in the admin's
+    Media library; keep a credit on any photo SGFI didn't take.
   - Game icons are built in (`src/components/SportIcon.tsx`, chosen per game in the admin).
-  - The logo and the three leadership portraits are still labelled placeholders; copy the
-    originals in with `node scripts/fetch-legacy-images.mjs --from <backup of assets/images>`
-    (delete a placeholder first to replace it). Portraits must be the real people.
+  - In staging and production every upload is stored on Cloudinary (`CLOUDINARY_URL`
+    in the backend); see `backend/.env.example`.
 - **Content from SGFI:** verified homepage statistics, confirmed state association list
   (currently the old site's demo data), Executive Committee, Hindi review.
 - **Old URLs:** done. `/about.html` etc. 301 to the new routes (`next.config.ts`).

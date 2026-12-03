@@ -35,7 +35,8 @@ This PR rebuilds the SGFI public website so that SGFI staff can edit every page 
 - **MongoDB instead of Postgres.** The project owner chose it. The content is document-shaped (pages, albums with photos, each text in two languages), which fits MongoDB well.
 - **A custom Express API instead of an off-the-shelf CMS.** Payload CMS was built first, then removed at the owner's request so that the backend (models, controllers, routes, database) sits in its own `backend/` folder. The admin forms are generated from the backend's model definitions, so adding a field to a model makes it appear in the admin.
 - **Rich text is Markdown,** with a preview button, rather than a visual editor. Old versions of pages aren't kept; drafts are.
-- **Stand-in photos.** The old site's images couldn't be downloaded (its domain no longer resolves). The hero, about and gallery photos are openly licensed photos of school sport in India from Wikimedia Commons. Each is credited beside the photo and on `/photo-credits`, and SGFI can replace them from the Media library.
+- **Images.** The logo, the leadership portraits and the gallery photos are SGFI's own, restored from the old site's backup. The homepage hero and the about-section photo were not in the backup, so they are openly licensed photos of school sport in India from Wikimedia Commons. Each is credited beside the photo and on `/photo-credits`, and SGFI can replace them from the Media library.
+- **Uploads on Cloudinary.** In staging and production every uploaded image and PDF is stored on Cloudinary (`CLOUDINARY_URL`), so files survive redeploys and are served from a CDN. Local development keeps files on disk.
 - **Built-in game icons.** These are Material Symbols (Apache 2.0) plus hand-drawn carrom and gilli-danda icons, chosen per game in the admin.
 - **SPL page.** The sample points table and fixtures from the old site were removed; per the "no invented data" rule, a notice now says SGFI will publish them.
 
@@ -77,8 +78,6 @@ Each of these shows on the site as "[SGFI to provide: …]", or is noted below.
 - **Legal pages:** Privacy Policy and Terms of Use, approved by SGFI's legal adviser
 - **Leadership:**
   - Executive Committee members (name, role, one line each)
-  - real portraits of the three leaders (placeholders for now)
-  - the SGFI logo file (placeholder for now)
 - **Games:** a short description of each of the 18 games
 - **Championships:** the SPL venue, the season fixtures and the points table
 - **News:** the first real news post, to replace the placeholder post
@@ -87,7 +86,7 @@ Each of these shows on the site as "[SGFI to provide: …]", or is noted below.
   - achievements
 - **Associations:** confirmation of the state association list, which is the Phase 0 demo data
 - **Testimonials:** confirmation that the six testimonials carried over from the Phase 0 site are real and may be used
-- **Photos:** SGFI's own event photos, to replace the Wikimedia stand-ins
+- **Photos:** SGFI's own photos for the homepage hero and about section, to replace the Wikimedia stand-ins, and the event name and year for the gallery album
 - **Hindi:** a review of all Hindi text by a fluent reader
 
 ## Not in this PR (agreed to do later)

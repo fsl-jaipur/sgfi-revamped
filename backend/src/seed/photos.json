@@ -1,5 +1,5 @@
 {
-  "_about": "Openly licensed stand-in photos from Wikimedia Commons, until SGFI supplies its own. Each was resized and cropped; the credit and source link must stay with the photo (shown on the site and on /photo-credits).",
+  "_about": "Alt text for seed images, plus credits for the openly licensed stand-in photos (hero, about) from Wikimedia Commons, used until SGFI supplies its own. Each stand-in was resized and cropped; its credit and source link must stay with the photo (shown on the site and on /photo-credits). Gallery photos are SGFI's own (old site backup) and carry no credit.",
   "hero.jpg": {
     "alt": {
       "en": "Boys playing kabaddi on an open village ground in Tamil Nadu",
@@ -20,58 +20,44 @@
   },
   "gallery/img1.jpg": {
     "alt": {
-      "en": "Students in white uniforms marching past on a school sports day",
-      "hi": "स्कूल खेल दिवस पर सफ़ेद वर्दी में मार्च पास्ट करते विद्यार्थी"
-    },
-    "credit": "Photo: Raihanwali, CC BY-SA 3.0, via Wikimedia Commons (cropped)",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Ijspatna002.jpg"
+      "en": "A trophy presentation at the 4th National Student Games 2021",
+      "hi": "चौथे राष्ट्रीय छात्र खेल 2021 में ट्रॉफ़ी प्रदान करते हुए"
+    }
   },
   "gallery/img2.jpg": {
     "alt": {
-      "en": "March past at the sports day of Holy Cross School, Salem",
-      "hi": "होली क्रॉस स्कूल, सेलम के खेल दिवस पर मार्च पास्ट"
-    },
-    "credit": "Photo: THIAGARAJAN, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:SPORTS_DAY_HOLYCROSS_SCHOOL_SALEM.jpg"
+      "en": "A volleyball match in an indoor hall",
+      "hi": "इनडोर हॉल में वॉलीबॉल मैच"
+    }
   },
   "gallery/img3.jpg": {
     "alt": {
-      "en": "Village children playing kabaddi as a crowd watches",
-      "hi": "दर्शकों के सामने कबड्डी खेलते गाँव के बच्चे"
-    },
-    "credit": "Photo: Mikhail Esteves, CC BY 2.0, via Wikimedia Commons (cropped)",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Kabaddi_in_villages.jpg"
+      "en": "A referee between two young martial-arts competitors in protective gear",
+      "hi": "सुरक्षा उपकरण पहने दो युवा मार्शल आर्ट खिलाड़ियों के बीच रेफ़री"
+    }
   },
   "gallery/img4.jpg": {
     "alt": {
-      "en": "A match at the 4th Asian Kho Kho Championship, 2023",
-      "hi": "चौथी एशियाई खो-खो चैंपियनशिप, 2023 का एक मैच"
-    },
-    "credit": "Photo: Khokhofederation, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Glimpse_of_India_vs_Nepal_Match_during_4th_Asian_Kho_Kho_Championship.jpg"
+      "en": "A referee raises the winner's hand after a boxing bout",
+      "hi": "मुक्केबाज़ी मुक़ाबले के बाद रेफ़री विजेता का हाथ उठाते हुए"
+    }
   },
   "gallery/img5.jpg": {
     "alt": {
-      "en": "School girls playing basketball in Dharamshala, Himachal Pradesh",
-      "hi": "धर्मशाला, हिमाचल प्रदेश में बास्केटबॉल खेलती स्कूली छात्राएँ"
-    },
-    "credit": "Photo: Gilli Chupak, CC BY-SA 2.0, via Wikimedia Commons (cropped)",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Girls_play_basketball_in_Dharmsala,_India.jpg"
+      "en": "Two boxers in a bout in the ring",
+      "hi": "रिंग में मुक़ाबला करते दो मुक्केबाज़"
+    }
   },
   "gallery/img6.jpg": {
     "alt": {
-      "en": "School students doing yoga together in the schoolyard",
-      "hi": "स्कूल के मैदान में एक साथ योग करते विद्यार्थी"
-    },
-    "credit": "Photo: Naresh Prajapat, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Yoga_in_the_School.jpg"
+      "en": "A badminton match in an indoor hall",
+      "hi": "इनडोर हॉल में बैडमिंटन मैच"
+    }
   },
   "gallery/img7.jpg": {
     "alt": {
-      "en": "A football match at Shri Ramswaroop Memorial Public School",
-      "hi": "श्री रामस्वरूप मेमोरियल पब्लिक स्कूल में फ़ुटबॉल मैच"
-    },
-    "credit": "Photo: Sanjaynegi, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Football_Match.jpg"
+      "en": "Sprinters at the start of a race on a running track",
+      "hi": "रनिंग ट्रैक पर दौड़ की शुरुआत में धावक"
+    }
   }
 }

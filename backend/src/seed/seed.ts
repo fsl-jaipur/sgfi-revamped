@@ -27,7 +27,7 @@ const TODO = (what: string) => `[SGFI to provide: ${what}]`;
 const imagesDir = path.resolve(process.env.SEED_IMAGES_DIR ?? "../frontend/public/images");
 const log = (m: string) => console.log(`[seed] ${m}`);
 
-type PhotoInfo = { alt: { en: string; hi: string }; credit: string; creditUrl: string; legacyKey?: string };
+type PhotoInfo = { alt: { en: string; hi: string }; credit?: string; creditUrl?: string; legacyKey?: string };
 const PHOTOS = photos as unknown as Record<string, PhotoInfo>;
 
 /** Stores an image from SEED_IMAGES_DIR (on Cloudinary when CLOUDINARY_URL is
@@ -45,7 +45,8 @@ async function image(publicPath: string, en: string, hi?: string) {
   const ext = path.extname(base);
   const fields = {
     alt: info ? info.alt : { en, hi },
-    ...(info ? { credit: info.credit, creditUrl: info.creditUrl } : {}),
+    // null clears a credit left by an earlier stand-in (e.g. once SGFI's own photo replaces it)
+    ...(info ? { credit: info.credit ?? null, creditUrl: info.creditUrl ?? null } : {}),
   };
   const existing = await Media.findOne({ seedKey: { $in: [rel, ...(info?.legacyKey ? [info.legacyKey] : [])] } }).lean<{ _id: mongoose.Types.ObjectId; filename: string; filesize?: number; seedKey: string; url?: string; storageId?: string }>();
   const storedHere = existing && Boolean(existing.url) === useCloudinary;
@@ -205,15 +206,16 @@ async function seed() {
   log("testimonials");
 
   // ── Gallery ───────────────────────────────────────────────────────────────
-  // Stand-in photos (Wikimedia Commons, see photos.json) until SGFI adds albums of its own events.
+  // SGFI's own photos (old site backup); the event and year are still to be confirmed.
   const album = {
-    title: { en: "School sport across India", hi: "पूरे भारत में स्कूली खेल" },
-    slug: "school-sport-across-india",
-    event: { en: "Photos from Wikimedia Commons, shown until SGFI adds photos of its own events", hi: "विकिमीडिया कॉमन्स से तस्वीरें, जब तक SGFI अपने आयोजनों की तस्वीरें नहीं जोड़ता" },
+    title: { en: "SGFI events", hi: "SGFI के आयोजन" },
+    slug: "sgfi-events",
+    event: { en: TODO("event name and year for these photos"), hi: TODO("इन तस्वीरों का आयोजन और वर्ष") },
     images: gallery.map((image) => ({ image })),
   };
-  // Databases seeded earlier have the "SGFI events" album with placeholder photos; relabel it.
-  await GalleryAlbum.updateOne({ slug: "sgfi-events", "title.en": "SGFI events" }, { $set: { title: album.title, slug: album.slug, event: album.event } });
+  // A database seeded while the gallery held Wikimedia stand-ins has this album
+  // relabelled "School sport across India"; give it its name back.
+  await GalleryAlbum.updateOne({ slug: "school-sport-across-india" }, { $set: { title: album.title, slug: album.slug, event: album.event } });
   await upsert(GalleryAlbum, { slug: album.slug }, album);
   log("gallery");
 
