@@ -21,15 +21,20 @@ function preferredLocale(header: string | null): Locale {
 // prefix ("/" or "/about/") is sent to the visitor's language with a 307:
 // temporary, because the answer depends on the Accept-Language header.
 export function middleware(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  // Work on the raw URL: NextURL re-applies the trailingSlash setting when serialised.
+  const url = new URL(request.url);
+  const { pathname } = url;
   const first = pathname.split("/")[1] ?? "";
-  if (isLocale(first)) return NextResponse.next();
+  if (isLocale(first)) {
+    if (pathname.endsWith("/")) return NextResponse.next();
+    // Canonical URLs end in a slash: /en/about -> /en/about/
+    url.pathname = `${pathname}/`;
+    return NextResponse.redirect(url, 308);
+  }
 
   const locale = preferredLocale(request.headers.get("accept-language"));
   const rest = pathname === "/" ? "/" : pathname.endsWith("/") ? pathname : `${pathname}/`;
-  const url = request.nextUrl.clone();
   url.pathname = `/${locale}${rest}`;
-  url.search = search;
   const res = NextResponse.redirect(url, 307);
   res.headers.set("Vary", "Accept-Language");
   return res;

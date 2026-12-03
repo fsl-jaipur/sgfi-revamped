@@ -42,3 +42,7 @@ next-env.d.ts
 
 # env template is committed
 !.env.example
+
+# CMS uploads (local disk in development; object storage in staging/production)
+/media/
+/files/

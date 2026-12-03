@@ -11,13 +11,33 @@ The public website for SGFI, rebuilt as the foundation for the
 
 ```bash
 npm install
-cp .env.example .env.local
-npm run dev        # http://localhost:3000 → redirects to /en/ or /hi/
+cp .env.example .env.local   # then set DATABASE_URI, PAYLOAD_SECRET, SEED_ADMIN_*
+npm run seed       # first run only: loads the current content into the CMS
+npm run dev        # http://localhost:3000 → /en/ or /hi/;  CMS at /admin
 npm run build && npm start
 npm run lint
 ```
 
-Node 20+ (CI uses 22).
+Node 20+ (CI uses 22) and MongoDB 7 (local service, or a hosted cluster).
+
+## CMS (Payload 3)
+
+The CMS runs inside this Next.js app: the admin is at `/admin`, the REST API at `/api`.
+Content is stored in MongoDB; uploads go to `media/` and `files/` locally and to object
+storage in staging and production.
+
+- **Collections:** News, Pages (About, Vision & Mission, Privacy, Terms), Gallery albums,
+  Videos, Downloads, Testimonials, Championships, Games, Leadership, State and District
+  associations, Coaches & officials, Media, Documents. Globals: Homepage, Site settings.
+- **Languages:** every text field has an English and a Hindi version (switch locale at the
+  top of the edit screen). Empty Hindi falls back to English.
+- **Roles:** *Admin* can do everything. *Editor* manages content only: no users, site
+  settings or audit log. The first account created on an empty database is an Admin.
+- **Audit log:** every create, update and delete is recorded (Admin → Audit log).
+- **Publishing:** saving or publishing regenerates the affected pages within seconds; no
+  deploy is needed. News and Pages support drafts.
+- `npm run generate:types` after changing a collection; `npm run generate:importmap` after
+  adding custom admin components.
 
 ## Project layout
 
@@ -28,6 +48,7 @@ src/
       page.tsx           home
       about/ leadership/ state-associations/ championships/spl/
       reviews/ register/ verify/
+    (payload)/         CMS admin (/admin) and REST API (/api) — Payload's standard files
     globals.css        design tokens (colours, fonts, radii) + shared components
     sitemap.ts robots.ts
   components/          Header, Footer, Gallery, RegisterForm, VerifySearch, ui
@@ -36,6 +57,8 @@ src/
     en.ts              all English copy (source of truth for the shape)
     hi.ts              Hindi — TypeScript fails the build if a string is missing
     config.ts          locales, getDictionary(), href()
+  cms/                 Payload collections, globals, access rules, hooks, seed.ts
+  payload.config.ts    CMS configuration
   lib/
     site.ts            contact details, media URLs, sample tables
     meta.ts            canonical / hreflang / Open Graph metadata

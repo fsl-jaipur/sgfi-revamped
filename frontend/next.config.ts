@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withPayload } from "@payloadcms/next/withPayload";
 
 // Node runtime (Phase 1): pages are still statically generated at build time and
 // refreshed on publish from the CMS (ISR / on-demand revalidation), so they stay
@@ -21,6 +22,9 @@ const WEEK = 60 * 60 * 24 * 7;
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  // The CMS API (/api/...) must not be redirected to a trailing slash, so Next's
+  // automatic redirect is off and src/middleware.ts adds the slash to public pages.
+  skipTrailingSlashRedirect: true,
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
@@ -56,4 +60,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// withPayload wires the CMS admin (/admin) and API (/api) into the same app.
+export default withPayload(nextConfig);
