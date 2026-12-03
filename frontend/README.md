@@ -3,16 +3,17 @@
 The public website for SGFI, rebuilt as the foundation for the
 [SGFI World-Class Website Redevelopment Blueprint](#roadmap).
 
-- **Stack:** Next.js 15 (App Router, static export) · TypeScript · Tailwind CSS v4
+- **Stack:** Next.js 15 (App Router, Node runtime, statically generated pages) · TypeScript · Tailwind CSS v4
 - **Languages:** English (`/en/`) and Hindi (`/hi/`)
-- **Output:** plain static files in `out/` — host on any static host or CDN
+- **Runtime:** `next start` (Node 20+). Pages are prerendered at build time; images are served as AVIF/WebP by `next/image`.
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000 → redirects to /en/
-npm run build      # static site in out/
+cp .env.example .env.local
+npm run dev        # http://localhost:3000 → redirects to /en/ or /hi/
+npm run build && npm start
 npm run lint
 ```
 
@@ -23,7 +24,6 @@ Node 20+ (CI uses 22).
 ```
 src/
   app/
-    (root)/            "/" — sends visitors to /en/ or /hi/
     [locale]/          every page, once per language
       page.tsx           home
       about/ leadership/ state-associations/ championships/spl/
@@ -39,7 +39,9 @@ src/
   lib/
     site.ts            contact details, media URLs, sample tables
     meta.ts            canonical / hreflang / Open Graph metadata
+  middleware.ts        "/" and un-prefixed paths → /en/ or /hi/ by Accept-Language
   vendor/stageshow/    animation kit (vendored, do not edit)
+public/images/         self-hosted photos and icons (see scripts/fetch-legacy-images.mjs)
 ```
 
 ## Design system
@@ -78,11 +80,13 @@ Fonts are self-hosted via Fontsource: Barlow Condensed (display), Source Sans 3
 
 ## Still to do before Phase 1 sign-off
 
-- **Images** are still loaded from `studentgames.ind.in/assets/images`. Download them into
-  `public/`, convert to WebP/AVIF and update `src/lib/site.ts`.
+- **Images:** nothing loads from `studentgames.ind.in` any more. `public/images/` holds
+  labelled placeholders until the originals are copied in with
+  `node scripts/fetch-legacy-images.mjs --from <backup of assets/images>` (delete a
+  placeholder first to replace it).
 - **Content from SGFI:** verified homepage statistics, confirmed state association list
   (currently the old site's demo data), Executive Committee, Hindi review.
-- **Old URLs:** add redirects from `/about.html` etc. on the host once it is chosen.
+- **Old URLs:** done. `/about.html` etc. 301 to the new routes (`next.config.ts`).
 - **Hosting:** pick the staging/production host and connect deployments.
 
 ## Roadmap

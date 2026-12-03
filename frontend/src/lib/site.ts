@@ -2,7 +2,8 @@
 // tables carried over from the old static site. Phase 1 moves the content
 // into the CMS; Phase 2 replaces sample tables with live data.
 
-export const SITE_URL = "https://studentgames.ind.in";
+// Public origin of this deployment (staging and production differ). No trailing slash.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://studentgames.ind.in").replace(/\/$/, "");
 
 export const contact = {
   phone: "+91 96603 21081",
@@ -13,26 +14,30 @@ export const contact = {
   facebook: "https://www.facebook.com/STUDENTGAMESFEDERATIONOFINDIA/",
 };
 
-// Images are still served from the current live site. Phase 1: download,
-// convert to WebP/AVIF and serve from /public or the CDN (Blueprint §13).
-const MEDIA = `${SITE_URL}/assets/images`;
+// Self-hosted media in /public/images, served through next/image as AVIF/WebP.
+// The originals came from the old site's /assets/images (see
+// scripts/fetch-legacy-images.mjs). Phase 1 moves these into the CMS media library.
+const IMG = "/images";
+
+/** "Sunil Chaudhary" -> "sunil-chaudhary" */
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export const media = {
-  logo: `${MEDIA}/main.logo.png`,
-  hero: `${MEDIA}/basketball.jpeg`,
+  logo: `${IMG}/logo.png`,
+  hero: `${IMG}/hero-basketball.jpeg`,
   heroAlt: "Students competing in a school basketball match at an SGFI event",
-  heroSecondary: `${MEDIA}/crick.jpeg`,
+  heroSecondary: `${IMG}/cricket.jpeg`,
   gallery: [
-    { src: `${MEDIA}/img1.jpg`, alt: "SGFI student athletes at an inter-school competition" },
-    { src: `${MEDIA}/img2.jpg`, alt: "Award ceremony at an SGFI event" },
-    { src: `${MEDIA}/img3.jpg`, alt: "Students lined up for an SGFI track event" },
-    { src: `${MEDIA}/img4.jpg`, alt: "Team sport action from an SGFI tournament" },
-    { src: `${MEDIA}/img5.jpg`, alt: "Young players competing at an SGFI ground" },
-    { src: `${MEDIA}/img6.jpg`, alt: "Medal presentation at an SGFI closing ceremony" },
-    { src: `${MEDIA}/img7.jpg`, alt: "Students cheering during an SGFI school event" },
+    { src: `${IMG}/gallery/img1.jpg`, alt: "SGFI student athletes at an inter-school competition" },
+    { src: `${IMG}/gallery/img2.jpg`, alt: "Award ceremony at an SGFI event" },
+    { src: `${IMG}/gallery/img3.jpg`, alt: "Students lined up for an SGFI track event" },
+    { src: `${IMG}/gallery/img4.jpg`, alt: "Team sport action from an SGFI tournament" },
+    { src: `${IMG}/gallery/img5.jpg`, alt: "Young players competing at an SGFI ground" },
+    { src: `${IMG}/gallery/img6.jpg`, alt: "Medal presentation at an SGFI closing ceremony" },
+    { src: `${IMG}/gallery/img7.jpg`, alt: "Students cheering during an SGFI school event" },
   ],
-  sportIcon: (file: string) => `${MEDIA}/sports%20icons/${file}`,
-  portrait: (name: string) => `${MEDIA}/${encodeURIComponent(name)}.jpg`,
+  sportIcon: (file: string) => `${IMG}/sports/${file}`,
+  portrait: (name: string) => `${IMG}/leaders/${slug(name)}.jpg`,
 };
 
 // TODO(Phase 0 content): replace with figures SGFI has verified (Blueprint §2).

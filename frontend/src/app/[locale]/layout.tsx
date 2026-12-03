@@ -30,7 +30,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     name: "Student Games Federation of India",
     alternateName: "SGFI",
     url: SITE_URL,
-    logo: media.logo,
+    logo: `${SITE_URL}${media.logo}`,
     email: contact.email,
     telephone: contact.phone,
     sameAs: [contact.facebook],

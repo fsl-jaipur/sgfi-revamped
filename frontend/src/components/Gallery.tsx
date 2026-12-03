@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -19,8 +20,7 @@ export function Gallery({ photos, prevLabel, nextLabel }: { photos: readonly Pho
       <ul ref={track} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:thin]">
         {photos.map((p) => (
           <li key={p.src} className="w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-[32%]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.src} alt={p.alt} loading="lazy" decoding="async" width={640} height={480} className="aspect-[4/3] w-full rounded-[14px] bg-navy-800 object-cover" />
+            <Image src={p.src} alt={p.alt} width={640} height={480} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 46vw, 78vw" className="aspect-[4/3] w-full rounded-[14px] bg-navy-800 object-cover" />
           </li>
         ))}
       </ul>

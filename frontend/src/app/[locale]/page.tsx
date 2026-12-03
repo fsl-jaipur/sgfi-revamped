@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { getDictionary, href, type Locale } from "@/i18n/config";
@@ -24,8 +25,7 @@ export default async function HomePage({ params }: Props) {
     <>
       {/* Hero: athlete photography under a navy wash (Blueprint §2) */}
       <section className="relative isolate overflow-hidden bg-navy-950 text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={media.hero} alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-center opacity-70" />
+        <Image src={media.hero} alt="" fill priority sizes="100vw" quality={70} className="-z-20 object-cover object-center opacity-70" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/30" aria-hidden />
         <div className="container-site flex min-h-[560px] flex-col justify-center py-20 md:min-h-[640px]">
           <p className="eyebrow !text-gold-300">{h.heroEyebrow}</p>
@@ -86,8 +86,7 @@ export default async function HomePage({ params }: Props) {
             {sports.map((s) => (
               <li key={s.key} className="flex flex-col items-center gap-3 rounded-[14px] border border-line bg-paper px-2 py-5 text-center">
                 {s.icon ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={media.sportIcon(s.icon)} alt="" loading="lazy" width={44} height={44} className="size-11 object-contain" />
+                  <Image src={media.sportIcon(s.icon)} alt="" width={44} height={44} className="size-11 object-contain" />
                 ) : (
                   <span className="inline-flex size-11 items-center justify-center rounded-full bg-gold-100 font-display text-xl font-bold text-gold-600" aria-hidden>
                     {t.sports[s.key].charAt(0)}
@@ -113,8 +112,7 @@ export default async function HomePage({ params }: Props) {
       {/* About teaser */}
       <section className="bg-white py-20 md:py-24">
         <div className="container-site grid items-center gap-10 md:grid-cols-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={media.heroSecondary} alt="A young cricketer batting during an SGFI school tournament" loading="lazy" width={720} height={540} className="aspect-[4/3] w-full rounded-[14px] bg-navy-800 object-cover" />
+          <Image src={media.heroSecondary} alt="A young cricketer batting during an SGFI school tournament" width={720} height={540} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-[14px] bg-navy-800 object-cover" />
           <div>
             <SectionHeading eyebrow={h.aboutEyebrow} title={h.aboutTitle} body={h.aboutBody} />
             <Link href={href(locale, "/about")} className="btn btn-outline mt-8">

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getDictionary, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { leaders, media } from "@/lib/site";
@@ -22,8 +23,7 @@ export default async function LeadershipPage({ params }: Props) {
           <ul className="grid gap-6 md:grid-cols-3">
             {leaders.map((p) => (
               <li key={p.name} className="card overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={media.portrait(p.name)} alt={`${p.name}, ${p.role.en}`} loading="lazy" width={480} height={560} className="aspect-[6/7] w-full bg-navy-800 object-cover object-top" />
+                <Image src={media.portrait(p.name)} alt={`${p.name}, ${p.role.en}`} width={480} height={560} sizes="(min-width: 768px) 33vw, 100vw" className="aspect-[6/7] w-full bg-navy-800 object-cover object-top" />
                 <div className="p-6">
                   <h2 className="text-2xl font-bold text-navy-900">{p.name}</h2>
                   <p className="mt-1 font-semibold text-gold-600">{p.role[locale]}</p>
