@@ -79,8 +79,15 @@ const one = async <T>(collection: string, slug: string, locale: Locale) =>
   (await api<{ doc: T }>(`/${collection}/${encodeURIComponent(slug)}?locale=${locale}`, { allow404: true }))?.doc ?? null;
 
 // ── Globals ────────────────────────────────────────────────────────────────
-export const getHomepage = cache(async (locale: Locale) => (await api<{ doc: Homepage }>(`/globals/homepage?locale=${locale}`))!.doc);
-export const getSettings = cache(async (locale: Locale) => (await api<{ doc: SiteSetting }>(`/globals/site-settings?locale=${locale}`))!.doc);
+// The homepage and site settings are created by the backend seed (npm run seed);
+// every page needs them, so a missing one is a setup error, reported as such.
+async function global<T>(slug: string, locale: Locale): Promise<T> {
+  const doc = (await api<{ doc: T | null }>(`/globals/${slug}?locale=${locale}`))?.doc;
+  if (!doc) throw new Error(`"${slug}" is missing in the database behind ${BACKEND_URL}. Run "npm run seed" in backend/ against that database.`);
+  return doc;
+}
+export const getHomepage = cache((locale: Locale) => global<Homepage>("homepage", locale));
+export const getSettings = cache((locale: Locale) => global<SiteSetting>("site-settings", locale));
 
 // ── Collections ────────────────────────────────────────────────────────────
 export const getPage = cache((slug: string, locale: Locale) => one<Page>("pages", slug, locale));
