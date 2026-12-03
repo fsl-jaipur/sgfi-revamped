@@ -45,8 +45,29 @@ export type {
 export const BACKEND_URL = (process.env.BACKEND_URL ?? "http://127.0.0.1:4000").replace(/\/$/, "");
 export const CMS_TAG = "cms";
 
+// A sleeping backend (e.g. a free hosting plan) can take ~1 minute to wake, so
+// each request waits up to 30 s and is tried twice, then fails with a message
+// that names the backend instead of a bare "fetch failed".
+const TIMEOUT_MS = 30_000;
+const ATTEMPTS = 2;
+
+async function get(url: string): Promise<Response> {
+  let last: unknown;
+  for (let i = 0; i < ATTEMPTS; i++) {
+    try {
+      return await fetch(url, { next: { tags: [CMS_TAG] }, cache: "force-cache", signal: AbortSignal.timeout(TIMEOUT_MS) });
+    } catch (err) {
+      last = err;
+    }
+  }
+  throw new Error(
+    `Backend did not answer: ${url}. Is the API running and reachable at BACKEND_URL=${BACKEND_URL}? ` +
+      `Check ${BACKEND_URL}/api/health. (${last instanceof Error ? last.message : String(last)})`,
+  );
+}
+
 async function api<T>(path: string, { allow404 = false } = {}): Promise<T | null> {
-  const res = await fetch(`${BACKEND_URL}/api/public${path}`, { next: { tags: [CMS_TAG] }, cache: "force-cache" });
+  const res = await get(`${BACKEND_URL}/api/public${path}`);
   if (allow404 && res.status === 404) return null;
   if (!res.ok) throw new Error(`Backend ${res.status} for ${path}`);
   return (await res.json()) as T;
