@@ -20,12 +20,6 @@ const ORIGIN = "https://studentgames.ind.in/assets/images";
 /** [path on the old site (under assets/images), path under public/images, w, h, label] */
 const files = [
   ["main.logo.png", "logo.png", 256, 256, "SGFI logo"],
-  ["basketball.jpeg", "hero-basketball.jpeg", 1920, 1080, "homepage hero photo"],
-  ["crick.jpeg", "cricket.jpeg", 1200, 900, "about-section photo"],
-  ...[1, 2, 3, 4, 5, 6, 7].map((i) => [`img${i}.jpg`, `gallery/img${i}.jpg`, 1200, 900, `gallery photo ${i}`]),
-  ...["swimming", "tennis", "wrestling", "yoga", "basketball", "carrom", "chess", "cricket", "handball", "badminton", "baseball-ball", "skateboard"].map(
-    (s) => [`sports icons/${s}.png`, `sports/${s}.png`, 128, 128, `${s} icon`],
-  ),
   ...["Sunil Chaudhary", "Gulab Singh", "Jitendra Singh"].map((n) => [
     `${n}.jpg`,
     `leaders/${n.toLowerCase().replace(/\s+/g, "-")}.jpg`,

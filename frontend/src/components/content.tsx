@@ -112,3 +112,17 @@ export function Maybe({ text, className }: { text?: string | null; className?: s
   if (isPlaceholder(text)) return <span className={`rounded bg-gold-100 px-1.5 text-gold-600 ${className ?? ""}`}>{text}</span>;
   return <span className={className}>{text}</span>;
 }
+
+/** Photographer and licence line for a photo that is not SGFI's own (required by
+ *  Creative Commons licences). Renders nothing when the photo has no credit. */
+export function PhotoCredit({ media, className = "" }: { media: unknown; className?: string }) {
+  const m = asMedia(media);
+  if (!m?.credit) return null;
+  return m.creditUrl ? (
+    <a href={m.creditUrl} target="_blank" rel="noopener noreferrer" className={`underline-offset-2 hover:underline ${className}`}>
+      {m.credit}
+    </a>
+  ) : (
+    <span className={className}>{m.credit}</span>
+  );
+}

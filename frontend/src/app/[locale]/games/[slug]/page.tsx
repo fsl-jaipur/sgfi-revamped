@@ -4,8 +4,9 @@ import { getDictionary, locales, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { asFile, getChampionships, getGame, mediaSrc, slugsOf } from "@/lib/cms";
 import { PageHeader, SectionHeading } from "@/components/ui";
-import { Breadcrumbs, CmsImage, Maybe } from "@/components/content";
+import { Breadcrumbs, Maybe } from "@/components/content";
 import { ChampionshipCard } from "@/components/cards";
+import { GameIcon } from "@/components/GameIcon";
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
 
@@ -43,7 +44,7 @@ export default async function GamePage({ params }: Props) {
       <section className="bg-white py-14 md:py-20">
         <div className="container-site grid gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div>
-            {game.icon && <CmsImage media={game.icon} alt="" width={72} height={72} sizes="72px" className="mb-6 size-[72px] object-contain" />}
+            <GameIcon game={game} size="lg" className="mb-6" />
             {game.description && <p className="text-lg text-ink-soft"><Maybe text={game.description} /></p>}
           </div>
           <aside className="grid content-start gap-6">

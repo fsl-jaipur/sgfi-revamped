@@ -3,7 +3,8 @@ import { getDictionary, href, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { getGames } from "@/lib/cms";
 import { PageHeader } from "@/components/ui";
-import { Breadcrumbs, CmsImage } from "@/components/content";
+import { Breadcrumbs } from "@/components/content";
+import { GameIcon } from "@/components/GameIcon";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -40,15 +41,9 @@ export default async function GamesPage({ params }: Props) {
                   <li key={game.id}>
                     <Link
                       href={href(locale, `/games/${game.slug}`)}
-                      className="flex h-full flex-col items-center gap-3 rounded-[14px] border border-line bg-white px-2 py-5 text-center transition-colors hover:border-royal-600"
+                      className="group flex h-full flex-col items-center gap-3 rounded-[14px] border border-line bg-white px-2 py-5 text-center transition-colors hover:border-royal-600"
                     >
-                      {game.icon ? (
-                        <CmsImage media={game.icon} alt="" width={48} height={48} sizes="48px" className="size-12 object-contain" />
-                      ) : (
-                        <span className="inline-flex size-12 items-center justify-center rounded-full bg-gold-100 font-display text-2xl font-bold text-gold-600" aria-hidden>
-                          {game.name.charAt(0)}
-                        </span>
-                      )}
+                      <GameIcon game={game} className="transition-colors group-hover:bg-royal-100" />
                       <span className="font-semibold text-navy-900">{game.name}</span>
                     </Link>
                   </li>

@@ -8,6 +8,7 @@ export const Homepage = defineGlobal({
   access: "content",
   fields: [
     { name: "heroImage", label: "Hero image", type: "upload", to: "media", required: true },
+    { name: "aboutImage", label: "About-section image", type: "upload", to: "media", help: "Shown beside the short 'About SGFI' text near the end of the homepage" },
     { name: "heroEyebrow", label: "Hero eyebrow", type: "text", ...L },
     { name: "headline", label: "Headline", type: "text", required: true, ...L },
     { name: "heroBody", label: "Hero text", type: "textarea", ...L },

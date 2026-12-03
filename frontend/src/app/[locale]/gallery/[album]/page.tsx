@@ -40,7 +40,7 @@ export default async function AlbumPage({ params }: Props) {
   const photos: LightboxPhoto[] = (a.images ?? []).flatMap((row) => {
     const m = asMedia(row.image);
     const src = mediaSrc(m);
-    return m && src ? [{ src, alt: m.alt, width: m.width ?? 1200, height: m.height ?? 900, caption: row.caption }] : [];
+    return m && src ? [{ src, alt: m.alt, width: m.width ?? 1200, height: m.height ?? 900, caption: row.caption, credit: m.credit ? { text: m.credit, url: m.creditUrl ?? null } : null }] : [];
   });
 
   // schema.org ImageGallery (Blueprint §11)

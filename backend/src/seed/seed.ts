@@ -19,6 +19,7 @@ import {
   Championship, Game, GalleryAlbum, Homepage, Leadership, Media, News, Page, SiteSettings, StateAssociation, Testimonial, User,
 } from "../models/index.js";
 import data from "./data.json" with { type: "json" };
+import photos from "./photos.json" with { type: "json" };
 
 type Dict = typeof data.en;
 type SportKey = keyof Dict["sports"];
@@ -26,18 +27,38 @@ const TODO = (what: string) => `[SGFI to provide: ${what}]`;
 const imagesDir = path.resolve(process.env.SEED_IMAGES_DIR ?? "../frontend/public/images");
 const log = (m: string) => console.log(`[seed] ${m}`);
 
+type PhotoInfo = { alt: { en: string; hi: string }; credit: string; creditUrl: string; legacyKey?: string };
+const PHOTOS = photos as unknown as Record<string, PhotoInfo>;
+
+/** Copies an image from SEED_IMAGES_DIR into uploads and records it in Media.
+ *  Credits and alt text for stand-in photos come from photos.json. If the
+ *  source file has changed since the last seed (e.g. a placeholder replaced by
+ *  a real photo), the stored file is swapped under a new name (uploads are
+ *  cached as immutable) and every page that links to it picks it up. */
 async function image(publicPath: string, en: string, hi?: string) {
   const rel = publicPath.replace(/^\/images\//, "");
   const base = path.basename(rel);
-  const existing = await Media.findOne({ "seedKey": rel }).lean();
-  if (existing) return existing._id;
+  const info = PHOTOS[rel];
   const buf = await fs.readFile(path.join(imagesDir, rel));
   const ext = path.extname(base);
+  const fields = {
+    alt: info ? info.alt : { en, hi },
+    ...(info ? { credit: info.credit, creditUrl: info.creditUrl } : {}),
+  };
+  const existing = await Media.findOne({ seedKey: { $in: [rel, ...(info?.legacyKey ? [info.legacyKey] : [])] } }).lean<{ _id: mongoose.Types.ObjectId; filename: string; filesize?: number; seedKey: string }>();
+  if (existing && existing.filesize === buf.length && existing.seedKey === rel) return existing._id;
   const filename = `${path.basename(base, ext)}-${crypto.randomBytes(3).toString("hex")}${ext}`;
   await fs.writeFile(path.join(uploadRoot, "media", filename), buf);
   const { width, height } = imageSize(buf);
   const mime = ext === ".png" ? "image/png" : "image/jpeg";
-  const doc = await Media.create({ filename, mimeType: mime, filesize: buf.length, width, height, alt: { en, hi }, seedKey: rel });
+  const file = { filename, mimeType: mime, filesize: buf.length, width, height, seedKey: rel };
+  if (existing) {
+    await Media.updateOne({ _id: existing._id }, { $set: { ...file, ...fields } });
+    await fs.rm(path.join(uploadRoot, "media", existing.filename), { force: true });
+    log(`updated image ${rel}`);
+    return existing._id;
+  }
+  const doc = await Media.create({ ...file, ...fields });
   return doc._id;
 }
 
@@ -47,6 +68,19 @@ async function upsert(model: mongoose.Model<any>, where: Record<string, unknown>
   const created = await model.create(doc);
   return created._id as mongoose.Types.ObjectId;
 }
+
+const SYMBOL: Record<string, string> = {
+  swimming: "pool", tennis: "sports_tennis", wrestling: "sports_martial_arts", judo: "sports_martial_arts",
+  yoga: "self_improvement", basketball: "sports_basketball", carrom: "carrom", chess: "chess",
+  cricket: "sports_cricket", handball: "sports_handball", badminton: "badminton", baseball: "sports_baseball",
+  skating: "roller_skating", athletics: "directions_run", kabaddi: "sports_kabaddi", khokho: "sprint",
+  gillidanda: "gilli_danda", langdi: "sports_gymnastics",
+};
+// Shown in "Games we play" on the homepage: the 12 the old homepage showed plus the traditional games.
+const FEATURED = new Set([
+  "swimming", "tennis", "wrestling", "yoga", "basketball", "carrom", "chess", "cricket", "handball", "badminton",
+  "baseball", "skating", "kabaddi", "khokho", "gillidanda", "langdi",
+]);
 
 const PILLAR: Record<string, string> = {
   swimming: "athletics", athletics: "athletics", yoga: "athletics", skating: "athletics",
@@ -68,8 +102,8 @@ async function seed() {
   }
 
   // ── Media ─────────────────────────────────────────────────────────────────
-  const hero = await image(data.media.hero, data.media.heroAlt, "SGFI कार्यक्रम में स्कूल बास्केटबॉल मैच खेलते विद्यार्थी");
-  const cricket = await image(data.media.heroSecondary, "A young cricketer batting during an SGFI school tournament");
+  const hero = await image(data.media.hero, data.media.heroAlt);
+  const cricket = await image(data.media.heroSecondary, "A cricket match at a school ground");
   const gallery = [];
   for (const g of data.media.gallery) gallery.push(await image(g.src, g.alt));
   log("media");
@@ -87,19 +121,34 @@ async function seed() {
   }
 
   // ── Games ─────────────────────────────────────────────────────────────────
-  const icons = new Map<string, string | null>(data.sports.map((s) => [s.key, s.icon]));
+  // Icons are the built-in sport symbols (see SPORT_SYMBOLS in models/Game.ts);
+  // an editor can still upload a custom icon image in the admin.
   const games: Record<string, mongoose.Types.ObjectId> = {};
   for (const [i, key] of (data.registrationSports as SportKey[]).entries()) {
-    const icon = icons.get(key);
     games[key] = await upsert(Game, { slug: key }, {
       name: { en: en.sports[key], hi: hi.sports[key] },
       slug: key,
       pillar: PILLAR[key],
-      icon: icon ? await image(`/images/sports/${icon}`, `${en.sports[key]} icon`, `${hi.sports[key]} आइकन`) : null,
+      symbol: SYMBOL[key],
       description: { en: TODO(`a short description of ${en.sports[key]} at SGFI`), hi: TODO(`${hi.sports[key]} का संक्षिप्त विवरण`) },
-      featured: icons.has(key),
+      featured: FEATURED.has(key),
       order: i,
     });
+  }
+  // Upgrade databases seeded before the built-in icons existed: set the symbol,
+  // drop the old "[SGFI to provide: … icon]" dummy images, feature the
+  // traditional games. Runs once per game (only while it has no symbol).
+  for (const key of Object.keys(games)) {
+    const g = await Game.findOne({ slug: key, symbol: { $in: [null, ""] } }).lean<{ icon?: mongoose.Types.ObjectId | null }>();
+    if (!g) continue;
+    const icon = g.icon ? await Media.findById(g.icon).lean<{ seedKey?: string }>() : null;
+    const dummyIcon = icon?.seedKey?.startsWith("sports/");
+    await Game.updateOne({ slug: key }, { $set: { symbol: SYMBOL[key], ...(dummyIcon ? { icon: null } : {}), ...(FEATURED.has(key) ? { featured: true } : {}) } });
+  }
+  for (const m of await Media.find({ seedKey: /^sports\// }).lean<{ _id: mongoose.Types.ObjectId; filename: string }[]>()) {
+    if (await Game.exists({ icon: m._id })) continue;
+    await fs.rm(path.join(uploadRoot, "media", m.filename), { force: true });
+    await Media.deleteOne({ _id: m._id });
   }
   log(`${Object.keys(games).length} games`);
 
@@ -153,12 +202,16 @@ async function seed() {
   log("testimonials");
 
   // ── Gallery ───────────────────────────────────────────────────────────────
-  await upsert(GalleryAlbum, { slug: "sgfi-events" }, {
-    title: { en: "SGFI events", hi: "SGFI के आयोजन" },
-    slug: "sgfi-events",
-    event: { en: TODO("event name and year for these photos"), hi: TODO("इन तस्वीरों का आयोजन और वर्ष") },
+  // Stand-in photos (Wikimedia Commons, see photos.json) until SGFI adds albums of its own events.
+  const album = {
+    title: { en: "School sport across India", hi: "पूरे भारत में स्कूली खेल" },
+    slug: "school-sport-across-india",
+    event: { en: "Photos from Wikimedia Commons, shown until SGFI adds photos of its own events", hi: "विकिमीडिया कॉमन्स से तस्वीरें, जब तक SGFI अपने आयोजनों की तस्वीरें नहीं जोड़ता" },
     images: gallery.map((image) => ({ image })),
-  });
+  };
+  // Databases seeded earlier have the "SGFI events" album with placeholder photos; relabel it.
+  await GalleryAlbum.updateOne({ slug: "sgfi-events", "title.en": "SGFI events" }, { $set: { title: album.title, slug: album.slug, event: album.event } });
+  await upsert(GalleryAlbum, { slug: album.slug }, album);
   log("gallery");
 
   // ── News: one placeholder so the layout can be reviewed ───────────────────
@@ -198,6 +251,7 @@ async function seed() {
     await Homepage.create({
       _key: "homepage",
       heroImage: hero,
+      aboutImage: cricket,
       heroEyebrow: { en: en.home.heroEyebrow, hi: hi.home.heroEyebrow },
       headline: { en: en.home.heroTitle, hi: hi.home.heroTitle },
       heroBody: { en: en.home.heroBody, hi: hi.home.heroBody },
@@ -208,6 +262,7 @@ async function seed() {
       partners: [],
     });
   }
+  await Homepage.updateOne({ _key: "homepage", aboutImage: { $in: [null, undefined] } }, { $set: { aboutImage: cricket } });
   log("homepage");
 }
 

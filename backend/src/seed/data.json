@@ -420,37 +420,37 @@
     }
   ],
   "media": {
-    "hero": "/images/hero-basketball.jpeg",
-    "heroAlt": "Students competing in a school basketball match at an SGFI event",
-    "heroSecondary": "/images/cricket.jpeg",
+    "hero": "/images/hero.jpg",
+    "heroAlt": "Boys playing kabaddi on an open village ground in Tamil Nadu",
+    "heroSecondary": "/images/about-cricket.jpg",
     "gallery": [
       {
         "src": "/images/gallery/img1.jpg",
-        "alt": "SGFI student athletes at an inter-school competition"
+        "alt": "Students in white uniforms marching past on a school sports day"
       },
       {
         "src": "/images/gallery/img2.jpg",
-        "alt": "Award ceremony at an SGFI event"
+        "alt": "March past at the sports day of Holy Cross School, Salem"
       },
       {
         "src": "/images/gallery/img3.jpg",
-        "alt": "Students lined up for an SGFI track event"
+        "alt": "Village children playing kabaddi as a crowd watches"
       },
       {
         "src": "/images/gallery/img4.jpg",
-        "alt": "Team sport action from an SGFI tournament"
+        "alt": "A match at the 4th Asian Kho Kho Championship, 2023"
       },
       {
         "src": "/images/gallery/img5.jpg",
-        "alt": "Young players competing at an SGFI ground"
+        "alt": "School girls playing basketball in Dharamshala, Himachal Pradesh"
       },
       {
         "src": "/images/gallery/img6.jpg",
-        "alt": "Medal presentation at an SGFI closing ceremony"
+        "alt": "School students doing yoga together in the schoolyard"
       },
       {
         "src": "/images/gallery/img7.jpg",
-        "alt": "Students cheering during an SGFI school event"
+        "alt": "A football match at Shri Ramswaroop Memorial Public School"
       }
     ]
   }

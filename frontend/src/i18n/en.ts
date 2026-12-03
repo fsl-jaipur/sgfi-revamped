@@ -39,6 +39,7 @@ const en = {
     policies: "Policies",
     privacy: "Privacy Policy",
     terms: "Terms of Use",
+    credits: "Photo credits",
     blurb:
       "Developing students physically, mentally and socially through school and college sport across India, from district meets to national podiums.",
     explore: "Explore",
@@ -423,6 +424,13 @@ const en = {
     close: "Close",
     prev: "Previous photo",
     next: "Next photo",
+  },
+  credits: {
+    metaTitle: "Photo credits — SGFI",
+    metaDescription: "Who took the photos on this website, and the licences they are used under.",
+    title: "Photo credits",
+    intro: "Some photos on this website are by other photographers and are used under Creative Commons licences. Each one is credited here with a link to its source and licence.",
+    empty: "All photos on this website belong to SGFI.",
   },
   videos: {
     metaTitle: "Videos — SGFI",

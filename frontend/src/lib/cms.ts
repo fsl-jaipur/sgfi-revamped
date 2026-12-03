@@ -78,6 +78,8 @@ export const getGame = cache((slug: string, locale: Locale) => one<Game>("games"
 export const getChampionships = cache((locale: Locale) => list<Championship>("championships", locale));
 export const getChampionship = cache((slug: string, locale: Locale) => one<Championship>("championships", slug, locale));
 export const getCoaches = cache((locale: Locale) => list<CoachesOfficial>("coaches-officials", locale));
+/** Images that carry a photographer/licence credit, for the photo-credits page. */
+export const getCreditedMedia = cache(async (locale: Locale) => (await list<Media>("media", locale)).filter((m) => m.credit));
 
 /** Slugs (and last-modified dates) for generateStaticParams and the sitemap. */
 export async function slugsWithDates(collection: "news" | "games" | "championships" | "gallery-albums") {

@@ -11,6 +11,9 @@ export type Media = {
   filename: string;
   filesize: number | null;
   mimeType: string | null;
+  /** Photographer and licence, for photos that are not SGFI's own. */
+  credit?: string | null;
+  creditUrl?: string | null;
 };
 
 export type CmsFile = { id: string; url: string; title: string; filename: string; filesize: number | null; mimeType: string | null };
@@ -34,6 +37,7 @@ export type Game = Doc & {
   name: string;
   slug: string;
   pillar: "athletics" | "team" | "combat" | "mind" | "traditional";
+  symbol: string | null;
   icon: Media | null;
   description: string | null;
   categories: { id: string; label: string }[];
@@ -94,6 +98,7 @@ export type CoachesOfficial = Doc & {
 
 export type Homepage = {
   heroImage: Media | null;
+  aboutImage: Media | null;
   heroEyebrow: string | null;
   headline: string;
   heroBody: string | null;

@@ -14,7 +14,8 @@ export const Media = defineCollection(
     upload: "image",
     fields: [
       { name: "alt", label: "Alt text", type: "text", required: true, ...L, help: "Describe the photo for people who can't see it (WCAG). Required." },
-      { name: "credit", label: "Photographer", type: "text" },
+      { name: "credit", label: "Credit", type: "text", help: "Who took the photo and its licence, e.g. \"Photo: A. Kumar, CC BY-SA 4.0, via Wikimedia Commons\". Required for photos that are not SGFI's own." },
+      { name: "creditUrl", label: "Credit link", type: "url", help: "The photo's source page (needed for Creative Commons photos)" },
     ],
   },
   {

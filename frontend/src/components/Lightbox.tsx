@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-export type LightboxPhoto = { src: string; alt: string; width: number; height: number; caption?: string | null };
+export type LightboxPhoto = { src: string; alt: string; width: number; height: number; caption?: string | null; credit?: { text: string; url: string | null } | null };
 
 type Labels = { open: string; close: string; prev: string; next: string };
 
@@ -90,7 +90,16 @@ export function Lightbox({ photos, labels }: { photos: LightboxPhoto[]; labels: 
               <div className="relative h-full w-full">
                 <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-contain" />
               </div>
-              {photo.caption && <figcaption className="mt-3 text-center text-white/85">{photo.caption}</figcaption>}
+              {(photo.caption || photo.credit) && (
+                <figcaption className="mt-3 text-center text-white/85">
+                  {photo.caption}
+                  {photo.credit && (
+                    <span className="mt-1 block text-xs text-white/75">
+                      {photo.credit.url ? <a href={photo.credit.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{photo.credit.text}</a> : photo.credit.text}
+                    </span>
+                  )}
+                </figcaption>
+              )}
             </figure>
             {total > 1 && (
               <>

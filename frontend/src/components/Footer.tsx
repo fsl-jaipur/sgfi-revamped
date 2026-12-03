@@ -103,6 +103,7 @@ export function Footer({ locale, t, settings }: { locale: Locale; t: Dictionary;
             <ul className="flex gap-5">
               <li><Link className="inline-flex min-h-11 items-center hover:text-white" href={href(locale, "/privacy")}>{t.footer.privacy}</Link></li>
               <li><Link className="inline-flex min-h-11 items-center hover:text-white" href={href(locale, "/terms")}>{t.footer.terms}</Link></li>
+              <li><Link className="inline-flex min-h-11 items-center hover:text-white" href={href(locale, "/photo-credits")}>{t.footer.credits}</Link></li>
             </ul>
           </nav>
         </div>

@@ -10,7 +10,7 @@ const STATIC = [
   "/", "/about", "/vision-mission", "/leadership", "/state-associations", "/district-associations",
   "/games", "/championships", "/championships/spl", "/results", "/rankings", "/players",
   "/coaches-officials", "/news", "/gallery", "/videos", "/downloads", "/contact",
-  "/privacy", "/terms", "/reviews", "/register", "/verify",
+  "/privacy", "/terms", "/photo-credits", "/reviews", "/register", "/verify",
 ];
 
 type Entry = { path: string; lastModified?: string; priority: number };

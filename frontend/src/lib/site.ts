@@ -24,19 +24,6 @@ const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").re
 
 export const media = {
   logo: `${IMG}/logo.png`,
-  hero: `${IMG}/hero-basketball.jpeg`,
-  heroAlt: "Students competing in a school basketball match at an SGFI event",
-  heroSecondary: `${IMG}/cricket.jpeg`,
-  gallery: [
-    { src: `${IMG}/gallery/img1.jpg`, alt: "SGFI student athletes at an inter-school competition" },
-    { src: `${IMG}/gallery/img2.jpg`, alt: "Award ceremony at an SGFI event" },
-    { src: `${IMG}/gallery/img3.jpg`, alt: "Students lined up for an SGFI track event" },
-    { src: `${IMG}/gallery/img4.jpg`, alt: "Team sport action from an SGFI tournament" },
-    { src: `${IMG}/gallery/img5.jpg`, alt: "Young players competing at an SGFI ground" },
-    { src: `${IMG}/gallery/img6.jpg`, alt: "Medal presentation at an SGFI closing ceremony" },
-    { src: `${IMG}/gallery/img7.jpg`, alt: "Students cheering during an SGFI school event" },
-  ],
-  sportIcon: (file: string) => `${IMG}/sports/${file}`,
   portrait: (name: string) => `${IMG}/leaders/${slug(name)}.jpg`,
 };
 

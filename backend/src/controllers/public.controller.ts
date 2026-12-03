@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { registry } from "../models/define.js";
-import { toPublic, type Locale } from "../services/serialize.js";
+import { publicUpload, toPublic, type Locale } from "../services/serialize.js";
 
 // Read-only content API used by the public site. One language per request
 // (?locale=hi), drafts and inactive units excluded, linked docs included.
@@ -24,7 +24,9 @@ export async function list(req: Request, res: Response) {
   const sort = def.defaultSort.startsWith("-") ? { [def.defaultSort.slice(1)]: -1 as const } : { [def.defaultSort]: 1 as const };
   const docs = await model.find(filter).sort(sort).limit(limit).lean();
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
-  res.json({ docs: await toPublic(docs as any[], def.fields, locale) });
+  // Uploads come back in the same shape as when they are linked from a document (with url).
+  const out = def.upload ? (docs as any[]).map((d) => publicUpload(def.upload === "image" ? "media" : "files", d, locale)) : await toPublic(docs as any[], def.fields, locale);
+  res.json({ docs: out });
 }
 
 export async function bySlug(req: Request, res: Response) {

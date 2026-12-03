@@ -1,0 +1,77 @@
+{
+  "_about": "Openly licensed stand-in photos from Wikimedia Commons, until SGFI supplies its own. Each was resized and cropped; the credit and source link must stay with the photo (shown on the site and on /photo-credits).",
+  "hero.jpg": {
+    "alt": {
+      "en": "Boys playing kabaddi on an open village ground in Tamil Nadu",
+      "hi": "तमिलनाडु के एक गाँव के खुले मैदान में कबड्डी खेलते लड़के"
+    },
+    "credit": "Photo: Sukumaran sundar, CC BY-SA 3.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Kabadi_Game.jpg",
+    "legacyKey": "hero-basketball.jpeg"
+  },
+  "about-cricket.jpg": {
+    "alt": {
+      "en": "A cricket match on the main field of The Doon School, Dehradun",
+      "hi": "दून स्कूल, देहरादून के मुख्य मैदान पर क्रिकेट मैच"
+    },
+    "credit": "Photo: KramerVsSchramer, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Cricket_at_The_Doon_School.jpg",
+    "legacyKey": "cricket.jpeg"
+  },
+  "gallery/img1.jpg": {
+    "alt": {
+      "en": "Students in white uniforms marching past on a school sports day",
+      "hi": "स्कूल खेल दिवस पर सफ़ेद वर्दी में मार्च पास्ट करते विद्यार्थी"
+    },
+    "credit": "Photo: Raihanwali, CC BY-SA 3.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Ijspatna002.jpg"
+  },
+  "gallery/img2.jpg": {
+    "alt": {
+      "en": "March past at the sports day of Holy Cross School, Salem",
+      "hi": "होली क्रॉस स्कूल, सेलम के खेल दिवस पर मार्च पास्ट"
+    },
+    "credit": "Photo: THIAGARAJAN, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:SPORTS_DAY_HOLYCROSS_SCHOOL_SALEM.jpg"
+  },
+  "gallery/img3.jpg": {
+    "alt": {
+      "en": "Village children playing kabaddi as a crowd watches",
+      "hi": "दर्शकों के सामने कबड्डी खेलते गाँव के बच्चे"
+    },
+    "credit": "Photo: Mikhail Esteves, CC BY 2.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Kabaddi_in_villages.jpg"
+  },
+  "gallery/img4.jpg": {
+    "alt": {
+      "en": "A match at the 4th Asian Kho Kho Championship, 2023",
+      "hi": "चौथी एशियाई खो-खो चैंपियनशिप, 2023 का एक मैच"
+    },
+    "credit": "Photo: Khokhofederation, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Glimpse_of_India_vs_Nepal_Match_during_4th_Asian_Kho_Kho_Championship.jpg"
+  },
+  "gallery/img5.jpg": {
+    "alt": {
+      "en": "School girls playing basketball in Dharamshala, Himachal Pradesh",
+      "hi": "धर्मशाला, हिमाचल प्रदेश में बास्केटबॉल खेलती स्कूली छात्राएँ"
+    },
+    "credit": "Photo: Gilli Chupak, CC BY-SA 2.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Girls_play_basketball_in_Dharmsala,_India.jpg"
+  },
+  "gallery/img6.jpg": {
+    "alt": {
+      "en": "School students doing yoga together in the schoolyard",
+      "hi": "स्कूल के मैदान में एक साथ योग करते विद्यार्थी"
+    },
+    "credit": "Photo: Naresh Prajapat, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Yoga_in_the_School.jpg"
+  },
+  "gallery/img7.jpg": {
+    "alt": {
+      "en": "A football match at Shri Ramswaroop Memorial Public School",
+      "hi": "श्री रामस्वरूप मेमोरियल पब्लिक स्कूल में फ़ुटबॉल मैच"
+    },
+    "credit": "Photo: Sanjaynegi, CC BY-SA 4.0, via Wikimedia Commons (cropped)",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Football_Match.jpg"
+  }
+}
