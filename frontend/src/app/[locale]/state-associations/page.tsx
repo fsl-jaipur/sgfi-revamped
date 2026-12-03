@@ -1,12 +1,13 @@
 import { getDictionary, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { getSettings, getStateAssociations } from "@/lib/cms";
-import { REGIONS } from "@/cms/collections/federation";
 import { PageHeader } from "@/components/ui";
 import { Breadcrumbs } from "@/components/content";
 import { AssociationsTable } from "@/components/AssociationsTable";
 
 type Props = { params: Promise<{ locale: Locale }> };
+
+const REGIONS = ["North", "South", "East", "West", "Central", "North-East"] as const;
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;

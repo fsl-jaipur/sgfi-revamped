@@ -41,6 +41,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, the CMS (admin + API), static files and metadata routes.
-  matcher: ["/((?!_next|api|admin|images|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\.[a-zA-Z0-9]+$).*)"],
+  // Skip Next internals, the admin panel, API/proxy paths, static files and metadata routes.
+  matcher: ["/((?!_next|api|admin|backend|uploads|images|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\.[a-zA-Z0-9]+$).*)"],
 };

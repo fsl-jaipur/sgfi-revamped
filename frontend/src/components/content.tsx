@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { RichText as LexicalRichText } from "@payloadcms/richtext-lexical/react";
-import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
+import Markdown from "react-markdown";
 import { href, type Locale } from "@/i18n/config";
 import { SITE_URL } from "@/lib/site";
 import { asMedia, isPlaceholder, mediaSrc } from "@/lib/cms";
@@ -48,12 +47,26 @@ export function Breadcrumbs({ locale, homeLabel, label, items }: { locale: Local
   );
 }
 
-/** CMS rich text with the site's typography. */
-export function RichText({ data, className = "" }: { data: unknown; className?: string }) {
-  if (!data || typeof data !== "object") return null;
+/** CMS body text (Markdown) with the site's typography. Raw HTML is not rendered. */
+export function RichText({ data, className = "" }: { data: string | null | undefined; className?: string }) {
+  if (!data) return null;
   return (
     <div className={`rich ${className}`}>
-      <LexicalRichText data={data as SerializedEditorState} />
+      <Markdown
+        components={{
+          a: ({ href, children }) => {
+            const external = href?.startsWith("http");
+            return (
+              <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                {children}
+              </a>
+            );
+          },
+          h1: ({ children }) => <h2>{children}</h2>,
+        }}
+      >
+        {data}
+      </Markdown>
     </div>
   );
 }

@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getPayload } from "payload";
-import config from "@payload-config";
+import { slugsWithDates } from "@/lib/cms";
 import { href, locales } from "@/i18n/config";
 import { SITE_URL } from "@/lib/site";
 
-// Built from the CMS, and regenerated with the rest of the site when an
-// editor publishes (revalidatePath("/", "layout") in src/cms/hooks.ts).
+// Built from the backend's content, and regenerated with the rest of the site
+// when an editor publishes (see src/app/api/revalidate/route.ts).
 
 const STATIC = [
   "/", "/about", "/vision-mission", "/leadership", "/state-associations", "/district-associations",
@@ -31,25 +30,20 @@ function entries({ path, lastModified, priority }: Entry): MetadataRoute.Sitemap
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const payload = await getPayload({ config });
-  const find = (collection: "news" | "games" | "championships" | "gallery-albums") =>
-    payload.find({
-      collection,
-      where: collection === "news" ? { _status: { equals: "published" } } : undefined,
-      limit: 5000,
-      depth: 0,
-      pagination: false,
-      select: { slug: true, updatedAt: true },
-    });
-  const [news, games, champs, albums] = await Promise.all([find("news"), find("games"), find("championships"), find("gallery-albums")]);
+  const [news, games, champs, albums] = await Promise.all([
+    slugsWithDates("news"),
+    slugsWithDates("games"),
+    slugsWithDates("championships"),
+    slugsWithDates("gallery-albums"),
+  ]);
   const dyn = (base: string, docs: { slug?: string | null; updatedAt: string }[], priority: number, skip: string[] = []) =>
     docs.filter((d) => d.slug && !skip.includes(d.slug)).map((d) => ({ path: `${base}/${d.slug}`, lastModified: d.updatedAt, priority }));
 
   return [
     ...STATIC.map((path) => ({ path, priority: path === "/" ? 1 : 0.7 })),
-    ...dyn("/news", news.docs as never, 0.6),
-    ...dyn("/games", games.docs as never, 0.5),
-    ...dyn("/championships", champs.docs as never, 0.6, ["spl"]),
-    ...dyn("/gallery", albums.docs as never, 0.4),
+    ...dyn("/news", news, 0.6),
+    ...dyn("/games", games, 0.5),
+    ...dyn("/championships", champs, 0.6, ["spl"]),
+    ...dyn("/gallery", albums, 0.4),
   ].flatMap(entries);
 }

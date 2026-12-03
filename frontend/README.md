@@ -4,40 +4,44 @@ The public website for SGFI, rebuilt as the foundation for the
 [SGFI World-Class Website Redevelopment Blueprint](#roadmap).
 
 - **Stack:** Next.js 15 (App Router, Node runtime, statically generated pages) · TypeScript · Tailwind CSS v4
+- **Backend:** separate Express + MongoDB API in [`../backend`](../backend/README.md)
 - **Languages:** English (`/en/`) and Hindi (`/hi/`)
 - **Runtime:** `next start` (Node 20+). Pages are prerendered at build time; images are served as AVIF/WebP by `next/image`.
 
 ## Getting started
 
+The site needs the backend API running (`../backend`, see its README).
+
 ```bash
+# 1. backend (terminal 1)
+cd ../backend && cp .env.example .env && npm install && npm run seed && npm run dev
+
+# 2. site (terminal 2)
+cp .env.example .env.local   # BACKEND_URL, REVALIDATE_SECRET (same as backend)
 npm install
-cp .env.example .env.local   # then set DATABASE_URI, PAYLOAD_SECRET, SEED_ADMIN_*
-npm run seed       # first run only: loads the current content into the CMS
-npm run dev        # http://localhost:3000 → /en/ or /hi/;  CMS at /admin
-npm run build && npm start
-npm run lint
+npm run dev        # http://localhost:3000 → /en/ or /hi/;  admin panel at /admin
+npm run build && npm start   # the backend must be up: pages are built from its API
 ```
 
-Node 20+ (CI uses 22) and MongoDB 7 (local service, or a hosted cluster).
+Node 20+ (CI uses 22). MongoDB 7 is only needed by the backend.
 
-## CMS (Payload 3)
+## How the two apps fit together
 
-The CMS runs inside this Next.js app: the admin is at `/admin`, the REST API at `/api`.
-Content is stored in MongoDB; uploads go to `media/` and `files/` locally and to object
-storage in staging and production.
+```
+browser ──► frontend (Next.js, :3000) ──fetch──► backend (Express, :4000) ──► MongoDB
+             /en/… /hi/…  pages (static, regenerated on publish)
+             /admin/…     admin panel (client app)
+             /backend/*   proxy → backend  (admin API calls, first-party cookie)
+             /uploads/*   proxy → backend  (images and documents, optimised by next/image)
+             /api/revalidate  ◄── called by the backend after every content change
+```
 
-- **Collections:** News, Pages (About, Vision & Mission, Privacy, Terms), Gallery albums,
-  Videos, Downloads, Testimonials, Championships, Games, Leadership, State and District
-  associations, Coaches & officials, Media, Documents. Globals: Homepage, Site settings.
-- **Languages:** every text field has an English and a Hindi version (switch locale at the
-  top of the edit screen). Empty Hindi falls back to English.
-- **Roles:** *Admin* can do everything. *Editor* manages content only: no users, site
-  settings or audit log. The first account created on an empty database is an Admin.
-- **Audit log:** every create, update and delete is recorded (Admin → Audit log).
-- **Publishing:** saving or publishing regenerates the affected pages within seconds; no
-  deploy is needed. News and Pages support drafts.
-- `npm run generate:types` after changing a collection; `npm run generate:importmap` after
-  adding custom admin components.
+- Pages read content server-side from `BACKEND_URL/api/public/…` (`src/lib/cms.ts`).
+  Responses are cached and pages are prerendered; the backend's revalidate call
+  clears the cache, so edits are live in seconds without a deploy.
+- Only UI labels (buttons, headings, nav) live in `src/i18n/en.ts` / `hi.ts`.
+  All content (news, pages, homepage, people, units, games…) is in the backend.
+- Body text (news, pages, championships) is Markdown.
 
 ## Project layout
 
@@ -52,7 +56,8 @@ src/
       news/[slug]/ gallery/[album]/ videos/ downloads/ contact/
       results/ rankings/ players/                 "coming soon" (Phase 2), no data
       reviews/ register/ verify/
-    (payload)/         CMS admin (/admin) and REST API (/api) — Payload's standard files
+    admin/             admin panel: login, lists and forms built from the backend's models
+    api/revalidate/    called by the backend after content changes
     globals.css        design tokens (colours, fonts, radii) + shared components
     sitemap.ts robots.ts
   components/          Header ("More" menu), Footer, PageHeader/Breadcrumbs, cards, filters,
@@ -63,10 +68,9 @@ src/
     en.ts              all English copy (source of truth for the shape)
     hi.ts              Hindi — TypeScript fails the build if a string is missing
     config.ts          locales, getDictionary(), href()
-  cms/                 Payload collections, globals, access rules, hooks, seed.ts
-  payload.config.ts    CMS configuration
   lib/
-    cms.ts             read-only CMS queries used by the pages
+    cms.ts             read-only content queries to the backend API
+    types.ts           shapes of the backend's public API
     site.ts            contact details, media URLs, sample tables
     meta.ts            canonical / hreflang / Open Graph metadata
   middleware.ts        "/" and un-prefixed paths → /en/ or /hi/ by Accept-Language
@@ -90,7 +94,7 @@ Fonts are self-hosted via Fontsource: Barlow Condensed (display), Source Sans 3
 
 ## Adding a page
 
-1. Content belongs in the CMS. Only UI labels (buttons, headings, nav) go in
+1. Content belongs in the backend (add a field or model in `backend/src/models`). Only UI labels (buttons, headings, nav) go in
    `src/i18n/en.ts`, with the same keys in `hi.ts`.
 2. Create `src/app/[locale]/<path>/page.tsx` with `generateMetadata` using `pageMeta()`,
    and pass `<Breadcrumbs>` to `PageHeader`.

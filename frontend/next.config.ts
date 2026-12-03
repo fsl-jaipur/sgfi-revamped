@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { withPayload } from "@payloadcms/next/withPayload";
 
 // Node runtime (Phase 1): pages are still statically generated at build time and
 // refreshed on publish from the CMS (ISR / on-demand revalidation), so they stay
@@ -17,12 +16,14 @@ const legacyRedirects: Record<string, string> = {
   "/player-record.html": "/en/verify/",
 };
 
+const BACKEND_URL = (process.env.BACKEND_URL ?? "http://127.0.0.1:4000").replace(/\/$/, "");
+
 const YEAR = 60 * 60 * 24 * 365;
 const WEEK = 60 * 60 * 24 * 7;
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
-  // The CMS API (/api/...) must not be redirected to a trailing slash, so Next's
+  // API and proxy paths must not get a trailing-slash redirect, so Next's
   // automatic redirect is off and src/middleware.ts adds the slash to public pages.
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,
@@ -31,6 +32,15 @@ const nextConfig: NextConfig = {
     deviceSizes: [390, 640, 828, 1080, 1280, 1600, 1920],
     imageSizes: [48, 96, 160, 256, 384],
     minimumCacheTTL: WEEK,
+  },
+  // The backend (Express, BACKEND_URL) is reached through this site:
+  //   /uploads/*  images and documents, same-origin so next/image can optimise them
+  //   /backend/*  the admin panel's API calls, so the session cookie is first-party
+  async rewrites() {
+    return [
+      { source: "/uploads/:path*", destination: `${BACKEND_URL}/uploads/:path*` },
+      { source: "/backend/:path*", destination: `${BACKEND_URL}/:path*` },
+    ];
   },
   async redirects() {
     return Object.entries(legacyRedirects).map(([source, destination]) => ({
@@ -60,5 +70,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-// withPayload wires the CMS admin (/admin) and API (/api) into the same app.
-export default withPayload(nextConfig);
+export default nextConfig;
