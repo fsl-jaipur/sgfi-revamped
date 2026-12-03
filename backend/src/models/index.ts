@@ -1,0 +1,20 @@
+// Importing this file registers every model (see define.ts → registry).
+export * from "./User.js";
+export * from "./AuditLog.js";
+export * from "./Media.js";
+export * from "./FileDoc.js";
+export * from "./News.js";
+export * from "./Page.js";
+export * from "./GalleryAlbum.js";
+export * from "./Video.js";
+export * from "./Download.js";
+export * from "./Testimonial.js";
+export * from "./Leadership.js";
+export * from "./StateAssociation.js";
+export * from "./DistrictAssociation.js";
+export * from "./Game.js";
+export * from "./Championship.js";
+export * from "./CoachOfficial.js";
+export * from "./globals.js";
+export { registry, globalRegistry } from "./define.js";
+export type { CollectionDef, GlobalDef, Field } from "./define.js";

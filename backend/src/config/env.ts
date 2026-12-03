@@ -1,0 +1,30 @@
+// Every environment variable the backend reads, in one place. See .env.example.
+
+function required(name: string, fallback?: string): string {
+  const value = process.env[name] ?? fallback;
+  if (!value) throw new Error(`Missing environment variable ${name} (see backend/.env.example)`);
+  return value;
+}
+
+const isProd = process.env.NODE_ENV === "production";
+
+export const env = {
+  isProd,
+  port: Number(process.env.PORT ?? 4000),
+  databaseUri: required("DATABASE_URI", isProd ? undefined : "mongodb://127.0.0.1:27017/sgfi_site"),
+  jwtSecret: required("JWT_SECRET", isProd ? undefined : "dev-only-secret-change-me"),
+  /** Public site; the backend calls its /api/revalidate after every content change. */
+  frontendUrl: (process.env.FRONTEND_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  revalidateSecret: process.env.REVALIDATE_SECRET ?? "",
+  uploadDir: process.env.UPLOAD_DIR ?? "uploads",
+  smtp: {
+    host: process.env.SMTP_HOST ?? "",
+    port: Number(process.env.SMTP_PORT ?? 587),
+    user: process.env.SMTP_USER ?? "",
+    pass: process.env.SMTP_PASS ?? "",
+    from: process.env.EMAIL_FROM ?? "no-reply@studentgames.ind.in",
+  },
+  contactTo: process.env.CONTACT_TO ?? "",
+  /** Trust X-Forwarded-For from this many proxies (CDN + frontend). */
+  trustProxy: Number(process.env.TRUST_PROXY ?? 1),
+};

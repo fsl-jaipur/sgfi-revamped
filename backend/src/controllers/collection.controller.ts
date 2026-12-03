@@ -1,0 +1,145 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import bcrypt from "bcryptjs";
+import type { Request, Response } from "express";
+import { registry, type CollectionDef, type Field } from "../models/define.js";
+import { validateFields } from "../services/validate.js";
+import { toAdmin } from "../services/serialize.js";
+import { audit, titleOf } from "../services/audit.js";
+import { revalidateSite } from "../services/revalidate.js";
+import { uploadRoot } from "../middleware/upload.js";
+
+// Admin CRUD for every collection, driven by the model's field list.
+
+export function entryFor(req: Request) {
+  const entry = registry.get(String(req.params.collection));
+  if (!entry) throw Object.assign(new Error("Unknown collection."), { status: 404 });
+  return entry;
+}
+
+function sortOf(def: CollectionDef, raw: unknown) {
+  const s = typeof raw === "string" && /^-?[\w.]+$/.test(raw) ? raw : def.defaultSort;
+  return s.startsWith("-") ? { [s.slice(1)]: -1 as const } : { [s]: 1 as const };
+}
+
+/** Readable cell text for the admin list. */
+function cell(f: Field | undefined, v: any): string {
+  if (v == null || v === "") return "";
+  if (!f) return v instanceof Date ? v.toISOString() : String(v);
+  if ("localized" in f && f.localized) return v.en ?? v.hi ?? "";
+  if (f.type === "date") return new Date(v).toISOString().slice(0, 10);
+  if (f.type === "checkbox") return v ? "Yes" : "No";
+  if (f.type === "select") return f.options.find((o) => o.value === v)?.label.split(" — ")[0] ?? v;
+  if (f.type === "relation" || f.type === "upload") {
+    const one = (x: any) => {
+      const target = registry.get(f.to)?.def;
+      const t = target ? x?.[target.titleField] : null;
+      return t && typeof t === "object" ? (t.en ?? "") : (t ?? "");
+    };
+    return Array.isArray(v) ? v.map(one).join(", ") : one(v);
+  }
+  return String(v);
+}
+
+export async function list(req: Request, res: Response) {
+  const { def, model } = entryFor(req);
+  const limit = Math.min(Math.max(Number(req.query.limit) || 25, 1), 200);
+  const page = Math.max(Number(req.query.page) || 1, 1);
+  const q = String(req.query.q ?? "").trim();
+  const filter: Record<string, unknown> = {};
+  if (q) {
+    const rx = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+    const tf = def.fields.find((f) => f.name === def.titleField);
+    const loc = tf && "localized" in tf && tf.localized;
+    filter.$or = loc ? [{ [`${def.titleField}.en`]: rx }, { [`${def.titleField}.hi`]: rx }] : [{ [def.titleField]: rx }];
+  }
+  const populate = def.listColumns.filter((c) => {
+    const f = def.fields.find((x) => x.name === c);
+    return f && (f.type === "relation" || f.type === "upload");
+  });
+  const [docs, total] = await Promise.all([
+    model.find(filter).sort(sortOf(def, req.query.sort)).skip((page - 1) * limit).limit(limit).populate(populate).lean(),
+    model.countDocuments(filter),
+  ]);
+  res.json({
+    docs: (docs as any[]).map((d) => ({
+      id: String(d._id),
+      title: cell(def.fields.find((f) => f.name === def.titleField), d[def.titleField]) || d.filename || String(d._id),
+      status: d.status ?? null,
+      thumb: def.upload === "image" ? `/uploads/media/${encodeURIComponent(d.filename)}` : null,
+      columns: Object.fromEntries(def.listColumns.map((c) => [c, cell(def.fields.find((f) => f.name === c), d[c] ?? (c === "updatedAt" || c === "createdAt" ? d[c] : undefined))])),
+    })),
+    total,
+    page,
+    pages: Math.max(1, Math.ceil(total / limit)),
+  });
+}
+
+export async function getOne(req: Request, res: Response) {
+  const { def, model } = entryFor(req);
+  const doc = await model.findById(req.params.id).lean();
+  if (!doc) return void res.status(404).json({ error: "Not found." });
+  res.json({ doc: toAdmin(doc as any, def.fields) });
+}
+
+async function prepare(def: CollectionDef, body: Record<string, unknown>, isCreate: boolean) {
+  const errors: Record<string, string> = {};
+  const data = validateFields(def.fields, body, errors);
+  if (def.drafts) data.status = body.status === "published" ? "published" : "draft";
+  if (def.slug === "users") {
+    const pw = String(body.password ?? "");
+    if (isCreate && !pw) errors.password = "Set a password.";
+    if (pw && pw.length < 10) errors.password = "Use at least 10 characters.";
+    if (pw && !errors.password) data.passwordHash = await bcrypt.hash(pw, 12);
+  }
+  return { data, errors };
+}
+
+export async function create(req: Request, res: Response) {
+  const { def, model } = entryFor(req);
+  if (def.readOnly || def.upload) return void res.status(405).json({ error: def.upload ? "Upload a file instead." : "Read-only." });
+  const { data, errors } = await prepare(def, req.body ?? {}, true);
+  if (Object.keys(errors).length) return void res.status(400).json({ error: "Please fix the highlighted fields.", errors });
+  const doc = await model.create(data);
+  await audit(req.user, "create", def.slug, String(doc._id), titleOf(doc.toObject(), def.titleField));
+  if (!def.private) revalidateSite();
+  res.status(201).json({ doc: toAdmin(doc.toObject(), def.fields) });
+}
+
+export async function update(req: Request, res: Response) {
+  const { def, model } = entryFor(req);
+  if (def.readOnly) return void res.status(405).json({ error: "Read-only." });
+  const existing = await model.findById(req.params.id).lean();
+  if (!existing) return void res.status(404).json({ error: "Not found." });
+  const { data, errors } = await prepare(def, req.body ?? {}, false);
+  if (def.slug === "users" && data.role !== "admin" && (existing as any).role === "admin") {
+    const admins = await model.countDocuments({ role: "admin" });
+    if (admins <= 1) errors.role = "This is the last admin. Make someone else an admin first.";
+  }
+  if (Object.keys(errors).length) return void res.status(400).json({ error: "Please fix the highlighted fields.", errors });
+  const doc = await model.findByIdAndUpdate(req.params.id, { $set: data }, { new: true, runValidators: true }).lean();
+  await audit(req.user, "update", def.slug, String(req.params.id), titleOf(doc as any, def.titleField));
+  if (!def.private) revalidateSite();
+  res.json({ doc: toAdmin(doc as any, def.fields) });
+}
+
+export async function remove(req: Request, res: Response) {
+  const { def, model } = entryFor(req);
+  if (def.readOnly) return void res.status(405).json({ error: "Read-only." });
+  if (def.slug === "users") {
+    if (req.params.id === req.user!.id) return void res.status(400).json({ error: "You can't delete your own account." });
+    const target = await model.findById(req.params.id).lean();
+    if ((target as any)?.role === "admin" && (await model.countDocuments({ role: "admin" })) <= 1) {
+      return void res.status(400).json({ error: "You can't delete the last admin." });
+    }
+  }
+  const doc = await model.findByIdAndDelete(req.params.id).lean();
+  if (!doc) return void res.status(404).json({ error: "Not found." });
+  if (def.upload) {
+    const kind = def.upload === "image" ? "media" : "files";
+    await fs.rm(path.join(uploadRoot, kind, path.basename((doc as any).filename)), { force: true });
+  }
+  await audit(req.user, "delete", def.slug, String(req.params.id), titleOf(doc as any, def.titleField));
+  if (!def.private) revalidateSite();
+  res.json({ ok: true });
+}

@@ -1,0 +1,29 @@
+import { defineCollection, L } from "./define.js";
+
+/** Images. The file itself is stored on disk (UPLOAD_DIR/media) or object storage. */
+export const Media = defineCollection(
+  {
+    slug: "media",
+    label: "Media library",
+    singular: "Image",
+    group: "Media",
+    titleField: "filename",
+    listColumns: ["filename", "alt", "updatedAt"],
+    defaultSort: "-createdAt",
+    access: "content",
+    upload: "image",
+    fields: [
+      { name: "alt", label: "Alt text", type: "text", required: true, ...L, help: "Describe the photo for people who can't see it (WCAG). Required." },
+      { name: "credit", label: "Photographer", type: "text" },
+    ],
+  },
+  {
+    filename: { type: String, required: true, unique: true },
+    mimeType: String,
+    filesize: Number,
+    width: Number,
+    height: Number,
+    /** Set by the seed script so re-runs can find the image again. */
+    seedKey: { type: String, index: true, sparse: true },
+  },
+);

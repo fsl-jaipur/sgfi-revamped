@@ -1,0 +1,457 @@
+{
+  "en": {
+    "sports": {
+      "swimming": "Swimming",
+      "tennis": "Tennis",
+      "wrestling": "Wrestling",
+      "yoga": "Yoga",
+      "basketball": "Basketball",
+      "carrom": "Carrom",
+      "chess": "Chess",
+      "cricket": "Cricket",
+      "handball": "Handball",
+      "badminton": "Badminton",
+      "baseball": "Baseball",
+      "skating": "Skating",
+      "kabaddi": "Kabaddi",
+      "khokho": "Kho-Kho",
+      "gillidanda": "Gilli-Danda",
+      "langdi": "Langdi",
+      "judo": "Judo",
+      "athletics": "Athletics"
+    },
+    "home": {
+      "heroEyebrow": "Every galli has a game",
+      "heroTitle": "Empowering young athletes. Building champions.",
+      "heroBody": "SGFI organises school and college competitions in athletics, team sports, combat sports, mind sports and traditional Indian games — kabaddi and kho-kho standing shoulder to shoulder with cricket and chess.",
+      "stats": {
+        "reviews": "Positive reviews",
+        "events": "Events organised",
+        "days": "Days of competition",
+        "winners": "Happy winners"
+      }
+    },
+    "about": {
+      "eyebrow": "Who we are",
+      "title": "About SGFI",
+      "p1": "The Student Games Federation of India was founded on a simple belief: sport is as much a part of education as the classroom. Our purpose is to develop children physically, mentally and socially from the school level upward, bringing competitions from every board — CBSE, ICSE, ISC and state boards alike — under one flag, and using healthy competition to build communal harmony across the country.",
+      "p2": "From district-level meets to national championships, SGFI runs the calendar that carries a student from their first school sports day to a podium finish on a national stage. We work directly with schools, colleges and state affiliated units to keep the standard of play high and the path to entry simple — because talent shouldn't need a head start to be noticed.",
+      "pillarsTitle": "Five pillars of the calendar",
+      "pillars": [
+        {
+          "title": "Athletics & Aquatics",
+          "body": "Track and field events alongside swimming form the backbone of our calendar, giving every student a measurable, individual benchmark to chase — from the 100m sprint to the 50m freestyle."
+        },
+        {
+          "title": "Team Sports",
+          "body": "Cricket, basketball, handball, badminton and baseball teach the coordination and trust that only a shared scoreboard can. These leagues are where most schools first enter the SGFI calendar."
+        },
+        {
+          "title": "Combat Sports",
+          "body": "Wrestling and judo are run under strict age-category and safety supervision, building discipline and focus alongside physical strength — values that carry well beyond the mat."
+        },
+        {
+          "title": "Mind Sports",
+          "body": "Chess and carrom prove that SGFI's definition of an athlete includes the tactician as much as the sprinter — patience and strategy earn a podium finish here too."
+        },
+        {
+          "title": "Traditional Indian Games",
+          "body": "Kabaddi, kho-kho, gilli-danda and langdi get the same national structure as any modern sport. These are the games most Indian children learn first, in a school courtyard or a village maidan, and SGFI gives that early love of the game somewhere serious to go."
+        }
+      ],
+      "metaDescription": "The Student Games Federation of India develops students physically, mentally and socially through athletics, team sports, combat sports, mind sports and traditional Indian games."
+    },
+    "spl": {
+      "title": "Student Premier League",
+      "intro": "SGFI's flagship inter-zone cricket tournament, played across six regional teams.",
+      "p1": "The Student Premier League is a T15 cricket competition where the country's best school and college talent plays in regional colours instead of one school jersey. Six zonal teams, drawn from players across our affiliated units, compete over a five-week season for the SPL trophy.",
+      "p2": "Selection happens through zonal trials run by each affiliated unit. Players who register for cricket with SGFI become eligible for trial call-ups in their region."
+    }
+  },
+  "hi": {
+    "sports": {
+      "swimming": "तैराकी",
+      "tennis": "टेनिस",
+      "wrestling": "कुश्ती",
+      "yoga": "योग",
+      "basketball": "बास्केटबॉल",
+      "carrom": "कैरम",
+      "chess": "शतरंज",
+      "cricket": "क्रिकेट",
+      "handball": "हैंडबॉल",
+      "badminton": "बैडमिंटन",
+      "baseball": "बेसबॉल",
+      "skating": "स्केटिंग",
+      "kabaddi": "कबड्डी",
+      "khokho": "खो-खो",
+      "gillidanda": "गिल्ली-डंडा",
+      "langdi": "लंगड़ी",
+      "judo": "जूडो",
+      "athletics": "एथलेटिक्स"
+    },
+    "home": {
+      "heroEyebrow": "हर गली में एक खेल",
+      "heroTitle": "युवा खिलाड़ियों को सशक्त बनाना। चैंपियन तैयार करना।",
+      "heroBody": "SGFI एथलेटिक्स, टीम खेल, कॉम्बैट खेल, माइंड स्पोर्ट्स और पारंपरिक भारतीय खेलों की स्कूल व कॉलेज प्रतियोगिताएँ आयोजित करता है — जहाँ कबड्डी और खो-खो, क्रिकेट और शतरंज के बराबर खड़े हैं।",
+      "stats": {
+        "reviews": "सकारात्मक समीक्षाएँ",
+        "events": "आयोजित प्रतियोगिताएँ",
+        "days": "प्रतियोगिता के दिन",
+        "winners": "खुश विजेता"
+      }
+    },
+    "about": {
+      "eyebrow": "हम कौन हैं",
+      "title": "SGFI के बारे में",
+      "p1": "स्टूडेंट गेम्स फ़ेडरेशन ऑफ़ इंडिया की स्थापना एक सरल विश्वास पर हुई: खेल भी उतना ही शिक्षा का हिस्सा है जितनी कक्षा। हमारा उद्देश्य स्कूल स्तर से ही बच्चों का शारीरिक, मानसिक और सामाजिक विकास करना है — CBSE, ICSE, ISC और राज्य बोर्ड, सभी की प्रतियोगिताओं को एक झंडे के नीचे लाकर, और स्वस्थ प्रतिस्पर्धा से देश भर में सद्भाव बढ़ाकर।",
+      "p2": "ज़िला स्तर की प्रतियोगिताओं से राष्ट्रीय चैंपियनशिप तक, SGFI वह कैलेंडर चलाता है जो विद्यार्थी को उसके पहले स्कूल खेल दिवस से राष्ट्रीय पोडियम तक ले जाता है। हम स्कूलों, कॉलेजों और राज्य इकाइयों के साथ सीधे काम करते हैं ताकि खेल का स्तर ऊँचा और प्रवेश का रास्ता आसान रहे — क्योंकि प्रतिभा को पहचाने जाने के लिए किसी बढ़त की ज़रूरत नहीं होनी चाहिए।",
+      "pillarsTitle": "कैलेंडर के पाँच स्तंभ",
+      "pillars": [
+        {
+          "title": "एथलेटिक्स और तैराकी",
+          "body": "ट्रैक और फ़ील्ड प्रतियोगिताएँ तैराकी के साथ हमारे कैलेंडर की रीढ़ हैं — 100 मीटर दौड़ से 50 मीटर फ़्रीस्टाइल तक, हर विद्यार्थी को एक मापने योग्य व्यक्तिगत लक्ष्य मिलता है।"
+        },
+        {
+          "title": "टीम खेल",
+          "body": "क्रिकेट, बास्केटबॉल, हैंडबॉल, बैडमिंटन और बेसबॉल वह तालमेल और भरोसा सिखाते हैं जो सिर्फ़ साझा स्कोरबोर्ड सिखा सकता है। ज़्यादातर स्कूल इन्हीं लीगों से SGFI कैलेंडर में आते हैं।"
+        },
+        {
+          "title": "कॉम्बैट खेल",
+          "body": "कुश्ती और जूडो सख़्त आयु-वर्ग और सुरक्षा निगरानी में होते हैं, जो शारीरिक ताक़त के साथ अनुशासन और एकाग्रता भी बनाते हैं — ऐसे मूल्य जो मैट से बहुत आगे तक काम आते हैं।"
+        },
+        {
+          "title": "माइंड स्पोर्ट्स",
+          "body": "शतरंज और कैरम साबित करते हैं कि SGFI की खिलाड़ी की परिभाषा में रणनीतिकार भी उतना ही शामिल है जितना धावक — यहाँ धैर्य और रणनीति भी पोडियम दिलाते हैं।"
+        },
+        {
+          "title": "पारंपरिक भारतीय खेल",
+          "body": "कबड्डी, खो-खो, गिल्ली-डंडा और लंगड़ी को किसी भी आधुनिक खेल जैसा ही राष्ट्रीय ढाँचा मिलता है। ये वे खेल हैं जो ज़्यादातर भारतीय बच्चे सबसे पहले स्कूल के आँगन या गाँव के मैदान में सीखते हैं, और SGFI उस शुरुआती लगाव को आगे बढ़ने की गंभीर जगह देता है।"
+        }
+      ],
+      "metaDescription": "स्टूडेंट गेम्स फ़ेडरेशन ऑफ़ इंडिया एथलेटिक्स, टीम खेल, कॉम्बैट खेल, माइंड स्पोर्ट्स और पारंपरिक खेलों के ज़रिए विद्यार्थियों का विकास करता है।"
+    },
+    "spl": {
+      "title": "स्टूडेंट प्रीमियर लीग",
+      "intro": "SGFI का प्रमुख अंतर-ज़ोन क्रिकेट टूर्नामेंट, छह क्षेत्रीय टीमों के बीच।",
+      "p1": "स्टूडेंट प्रीमियर लीग एक T15 क्रिकेट प्रतियोगिता है जिसमें देश की सर्वश्रेष्ठ स्कूल और कॉलेज प्रतिभाएँ एक स्कूल की जर्सी के बजाय क्षेत्रीय रंगों में खेलती हैं। हमारी संबद्ध इकाइयों के खिलाड़ियों से बनी छह ज़ोनल टीमें पाँच सप्ताह के सीज़न में SPL ट्रॉफ़ी के लिए खेलती हैं।",
+      "p2": "चयन हर संबद्ध इकाई द्वारा आयोजित ज़ोनल ट्रायल से होता है। SGFI में क्रिकेट के लिए पंजीकरण करने वाले खिलाड़ी अपने क्षेत्र के ट्रायल के लिए पात्र हो जाते हैं।"
+    }
+  },
+  "contact": {
+    "phone": "+91 96603 21081",
+    "phoneHref": "tel:+919660321081",
+    "whatsapp": "+91 88902 72222",
+    "whatsappHref": "https://wa.me/918890272222",
+    "email": "studentgameindia@gmail.com",
+    "facebook": "https://www.facebook.com/STUDENTGAMESFEDERATIONOFINDIA/"
+  },
+  "stats": [
+    {
+      "key": "reviews",
+      "value": "4000+"
+    },
+    {
+      "key": "events",
+      "value": "230+"
+    },
+    {
+      "key": "days",
+      "value": "250+"
+    },
+    {
+      "key": "winners",
+      "value": "3250+"
+    }
+  ],
+  "sports": [
+    {
+      "key": "swimming",
+      "icon": "swimming.png"
+    },
+    {
+      "key": "tennis",
+      "icon": "tennis.png"
+    },
+    {
+      "key": "wrestling",
+      "icon": "wrestling.png"
+    },
+    {
+      "key": "yoga",
+      "icon": "yoga.png"
+    },
+    {
+      "key": "basketball",
+      "icon": "basketball.png"
+    },
+    {
+      "key": "carrom",
+      "icon": "carrom.png"
+    },
+    {
+      "key": "chess",
+      "icon": "chess.png"
+    },
+    {
+      "key": "cricket",
+      "icon": "cricket.png"
+    },
+    {
+      "key": "handball",
+      "icon": "handball.png"
+    },
+    {
+      "key": "badminton",
+      "icon": "badminton.png"
+    },
+    {
+      "key": "baseball",
+      "icon": "baseball-ball.png"
+    },
+    {
+      "key": "skating",
+      "icon": "skateboard.png"
+    },
+    {
+      "key": "kabaddi",
+      "icon": null
+    },
+    {
+      "key": "khokho",
+      "icon": null
+    },
+    {
+      "key": "gillidanda",
+      "icon": null
+    },
+    {
+      "key": "langdi",
+      "icon": null
+    }
+  ],
+  "registrationSports": [
+    "kabaddi",
+    "khokho",
+    "gillidanda",
+    "langdi",
+    "cricket",
+    "basketball",
+    "handball",
+    "badminton",
+    "baseball",
+    "wrestling",
+    "judo",
+    "chess",
+    "carrom",
+    "swimming",
+    "tennis",
+    "yoga",
+    "skating",
+    "athletics"
+  ],
+  "leaders": [
+    {
+      "name": "Sunil Chaudhary",
+      "role": {
+        "en": "President",
+        "hi": "अध्यक्ष"
+      },
+      "quote": "As President, I am proud to lead an organisation that champions the physical and mental growth of our nation's youth. Together, we are building a healthier future."
+    },
+    {
+      "name": "Gulab Singh",
+      "role": {
+        "en": "Founder & General Secretary",
+        "hi": "संस्थापक एवं महासचिव"
+      },
+      "quote": "We founded this federation on the belief that sports are integral to education. Our mission is to foster talent and unite students across the nation through healthy competition."
+    },
+    {
+      "name": "Jitendra Singh",
+      "role": {
+        "en": "Working Secretary",
+        "hi": "कार्यकारी सचिव"
+      },
+      "quote": "My role is to ensure that our vision is executed flawlessly. We are dedicated to providing the best infrastructure and opportunities for our young athletes to shine."
+    }
+  ],
+  "associations": [
+    {
+      "state": "Rajasthan",
+      "unit": "SGFI Rajasthan State Unit",
+      "no": "SGFI/RJ/014",
+      "region": "North",
+      "head": "D. S. Rathore"
+    },
+    {
+      "state": "Delhi",
+      "unit": "SGFI Delhi NCR Unit",
+      "no": "SGFI/DL/002",
+      "region": "North",
+      "head": "Anjali Verma"
+    },
+    {
+      "state": "Uttar Pradesh",
+      "unit": "SGFI UP State Unit",
+      "no": "SGFI/UP/021",
+      "region": "North",
+      "head": "Rajeev Tiwari"
+    },
+    {
+      "state": "Punjab",
+      "unit": "SGFI Punjab State Unit",
+      "no": "SGFI/PB/009",
+      "region": "North",
+      "head": "Harpreet Kaur"
+    },
+    {
+      "state": "Haryana",
+      "unit": "SGFI Haryana State Unit",
+      "no": "SGFI/HR/011",
+      "region": "North",
+      "head": "Sandeep Yadav"
+    },
+    {
+      "state": "Maharashtra",
+      "unit": "SGFI Maharashtra State Unit",
+      "no": "SGFI/MH/017",
+      "region": "West",
+      "head": "Snehal Joshi"
+    },
+    {
+      "state": "Gujarat",
+      "unit": "SGFI Gujarat State Unit",
+      "no": "SGFI/GJ/013",
+      "region": "West",
+      "head": "Ketan Patel"
+    },
+    {
+      "state": "Madhya Pradesh",
+      "unit": "SGFI MP State Unit",
+      "no": "SGFI/MP/019",
+      "region": "Central",
+      "head": "Nidhi Chouhan"
+    },
+    {
+      "state": "West Bengal",
+      "unit": "SGFI West Bengal Unit",
+      "no": "SGFI/WB/006",
+      "region": "East",
+      "head": "Somnath Dey"
+    },
+    {
+      "state": "Bihar",
+      "unit": "SGFI Bihar State Unit",
+      "no": "SGFI/BR/008",
+      "region": "East",
+      "head": "Amit Kumar Singh"
+    },
+    {
+      "state": "Karnataka",
+      "unit": "SGFI Karnataka State Unit",
+      "no": "SGFI/KA/015",
+      "region": "South",
+      "head": "Deepa Nair"
+    },
+    {
+      "state": "Tamil Nadu",
+      "unit": "SGFI Tamil Nadu Unit",
+      "no": "SGFI/TN/012",
+      "region": "South",
+      "head": "R. Elavarasan"
+    },
+    {
+      "state": "Telangana",
+      "unit": "SGFI Telangana State Unit",
+      "no": "SGFI/TS/018",
+      "region": "South",
+      "head": "K. Sravan Kumar"
+    },
+    {
+      "state": "Kerala",
+      "unit": "SGFI Kerala State Unit",
+      "no": "SGFI/KL/010",
+      "region": "South",
+      "head": "Meera Pillai"
+    }
+  ],
+  "reviews": [
+    {
+      "name": "Rohit Meena",
+      "place": "Jaipur, Rajasthan",
+      "sport": "kabaddi",
+      "stars": 5,
+      "text": "My son played his first inter-school kabaddi match through SGFI and came home grinning ear to ear. The organisation on match day was better than I expected — on time, well refereed, no chaos."
+    },
+    {
+      "name": "Priya Sharma",
+      "place": "Udaipur, Rajasthan",
+      "sport": "chess",
+      "stars": 5,
+      "text": "As a chess coach, I've taken students to a lot of district meets. SGFI's mind sports category is by far the most professionally run — clean pairings, proper clocks, no disputes."
+    },
+    {
+      "name": "Aarav Kumawat",
+      "place": "Jodhpur, Rajasthan",
+      "sport": "cricket",
+      "stars": 4,
+      "text": "Good tournament structure and a proper points table for once. Only wish the Jodhpur ground had better seating for parents — everything else about the SGFI cricket league was solid."
+    },
+    {
+      "name": "Nisha Choudhary",
+      "place": "Kota, Rajasthan",
+      "sport": "khokho",
+      "stars": 5,
+      "text": "Kho-kho barely gets a stage anywhere these days, so seeing SGFI run a full girls' league with real medals in Kota meant a lot to our whole team."
+    },
+    {
+      "name": "Vikram Singh Rathore",
+      "place": "Ajmer, Rajasthan",
+      "sport": "wrestling",
+      "stars": 4,
+      "text": "Weight categories were handled fairly and the mat supervision was strict about safety, which as a parent is really what I was watching for. Registration could be a little faster though."
+    },
+    {
+      "name": "Simran Bhati",
+      "place": "Bikaner, Rajasthan",
+      "sport": "badminton",
+      "stars": 5,
+      "text": "Every match was on schedule and the umpiring felt genuinely neutral, even in the close ones. My daughter's already asking when the next SGFI badminton season opens."
+    }
+  ],
+  "media": {
+    "hero": "/images/hero-basketball.jpeg",
+    "heroAlt": "Students competing in a school basketball match at an SGFI event",
+    "heroSecondary": "/images/cricket.jpeg",
+    "gallery": [
+      {
+        "src": "/images/gallery/img1.jpg",
+        "alt": "SGFI student athletes at an inter-school competition"
+      },
+      {
+        "src": "/images/gallery/img2.jpg",
+        "alt": "Award ceremony at an SGFI event"
+      },
+      {
+        "src": "/images/gallery/img3.jpg",
+        "alt": "Students lined up for an SGFI track event"
+      },
+      {
+        "src": "/images/gallery/img4.jpg",
+        "alt": "Team sport action from an SGFI tournament"
+      },
+      {
+        "src": "/images/gallery/img5.jpg",
+        "alt": "Young players competing at an SGFI ground"
+      },
+      {
+        "src": "/images/gallery/img6.jpg",
+        "alt": "Medal presentation at an SGFI closing ceremony"
+      },
+      {
+        "src": "/images/gallery/img7.jpg",
+        "alt": "Students cheering during an SGFI school event"
+      }
+    ]
+  }
+}
