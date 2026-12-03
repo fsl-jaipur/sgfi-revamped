@@ -2,6 +2,7 @@ import { getDictionary, href, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { splFixtures, splTable } from "@/lib/site";
 import { CtaBand, PageHeader, SectionHeading } from "@/components/ui";
+import { Breadcrumbs } from "@/components/content";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -13,10 +14,11 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function SplPage({ params }: Props) {
   const { locale } = await params;
-  const s = getDictionary(locale).spl;
+  const t = getDictionary(locale);
+  const s = t.spl;
   return (
     <>
-      <PageHeader eyebrow={s.eyebrow} title={s.title} intro={s.intro} />
+      <PageHeader eyebrow={s.eyebrow} title={s.title} intro={s.intro} crumbs={<Breadcrumbs locale={locale} homeLabel={t.common.home} label={t.common.breadcrumb} items={[{ label: t.nav.championships, path: "/championships" }, { label: s.title }]} />} />
       <section className="bg-white py-16 md:py-20">
         <div className="container-site grid max-w-3xl gap-5 text-lg text-ink-soft">
           <p>{s.p1}</p>

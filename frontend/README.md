@@ -45,14 +45,20 @@ storage in staging and production.
 src/
   app/
     [locale]/          every page, once per language
-      page.tsx           home
-      about/ leadership/ state-associations/ championships/spl/
+      page.tsx           home (hero, stats, championships, news, games, testimonials… from the CMS)
+      about/ vision-mission/ privacy/ terms/      rich-text pages from the CMS
+      leadership/ state-associations/ district-associations/ coaches-officials/
+      games/[slug]/ championships/[slug]/ (+ championships/spl/, a custom page)
+      news/[slug]/ gallery/[album]/ videos/ downloads/ contact/
+      results/ rankings/ players/                 "coming soon" (Phase 2), no data
       reviews/ register/ verify/
     (payload)/         CMS admin (/admin) and REST API (/api) — Payload's standard files
     globals.css        design tokens (colours, fonts, radii) + shared components
     sitemap.ts robots.ts
-  components/          Header, Footer, Gallery, RegisterForm, VerifySearch, ui
-    record-demo/       animated "Player ID → certificate" demo (see REHEARSAL.md)
+  components/          Header ("More" menu), Footer, PageHeader/Breadcrumbs, cards, filters,
+                       Lightbox, LiteYouTube, LazyMap, ContactForm, CmsPage, ComingSoon
+    record-demo/       animated "Player ID → certificate" demo (Stageshow; see REHEARSAL.md)
+    soon-demo/         skeleton illustrations for the coming-soon pages (Stageshow)
   i18n/
     en.ts              all English copy (source of truth for the shape)
     hi.ts              Hindi — TypeScript fails the build if a string is missing
@@ -60,6 +66,7 @@ src/
   cms/                 Payload collections, globals, access rules, hooks, seed.ts
   payload.config.ts    CMS configuration
   lib/
+    cms.ts             read-only CMS queries used by the pages
     site.ts            contact details, media URLs, sample tables
     meta.ts            canonical / hreflang / Open Graph metadata
   middleware.ts        "/" and un-prefixed paths → /en/ or /hi/ by Accept-Language
@@ -83,9 +90,11 @@ Fonts are self-hosted via Fontsource: Barlow Condensed (display), Source Sans 3
 
 ## Adding a page
 
-1. Add its copy to `src/i18n/en.ts`, then the same keys to `hi.ts`.
-2. Create `src/app/[locale]/<path>/page.tsx` with `generateMetadata` using `pageMeta()`.
-3. Add the path to `src/app/sitemap.ts` and the nav in `Header.tsx` / `Footer.tsx`.
+1. Content belongs in the CMS. Only UI labels (buttons, headings, nav) go in
+   `src/i18n/en.ts`, with the same keys in `hi.ts`.
+2. Create `src/app/[locale]/<path>/page.tsx` with `generateMetadata` using `pageMeta()`,
+   and pass `<Breadcrumbs>` to `PageHeader`.
+3. Add the path to `STATIC` in `src/app/sitemap.ts` and to the nav in `Header.tsx` / `Footer.tsx`.
 
 ## What changed in Phase 0
 

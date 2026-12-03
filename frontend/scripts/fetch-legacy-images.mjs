@@ -42,10 +42,13 @@ const placeholders = args.includes("--placeholders");
 const exists = (p) => stat(p).then(() => true, () => false);
 
 function placeholderSvg(w, h, label) {
-  const size = Math.max(14, Math.round(Math.min(w, h) / 14));
+  // Small label at the right edge, half-way down: it survives object-cover crops
+  // and stays clear of text laid over the left of a hero.
+  const size = Math.max(9, Math.round(Math.min(w, h) / 26));
+  const pad = Math.round(size * 1.2);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <rect width="100%" height="100%" fill="#112a54"/>
-  <text x="50%" y="50%" fill="#e2c98a" font-family="sans-serif" font-size="${size}" text-anchor="middle" dominant-baseline="middle">[SGFI to provide: ${label}]</text>
+  <text x="${w - pad}" y="${Math.round(h / 2)}" fill="#e2c98a" font-family="Arial, Helvetica, sans-serif" font-size="${size}" text-anchor="end">[SGFI to provide: ${label}]</text>
 </svg>`;
 }
 

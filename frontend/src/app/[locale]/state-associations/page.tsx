@@ -1,7 +1,10 @@
 import { getDictionary, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
-import { associations, contact } from "@/lib/site";
+import { getSettings, getStateAssociations } from "@/lib/cms";
+import { REGIONS } from "@/cms/collections/federation";
 import { PageHeader } from "@/components/ui";
+import { Breadcrumbs } from "@/components/content";
+import { AssociationsTable } from "@/components/AssociationsTable";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -13,36 +16,35 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function AssociationsPage({ params }: Props) {
   const { locale } = await params;
-  const a = getDictionary(locale).associations;
+  const t = getDictionary(locale);
+  const a = t.associations;
+  const [units, settings] = await Promise.all([getStateAssociations(locale), getSettings(locale)]);
+  const regionLabel = (r: string) => (a.regions as Record<string, string>)[r] ?? r;
+  const present = REGIONS.filter((r) => units.some((u) => u.region === r));
+
   return (
     <>
-      <PageHeader eyebrow={a.eyebrow} title={a.title} intro={a.intro} />
+      <PageHeader
+        eyebrow={a.eyebrow}
+        title={a.title}
+        intro={a.intro}
+        crumbs={<Breadcrumbs locale={locale} homeLabel={t.common.home} label={t.common.breadcrumb} items={[{ label: t.nav.associations }]} />}
+      />
       <section className="py-16 md:py-20">
         <div className="container-site">
-          <div className="card table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">{a.cols.state}</th>
-                  <th scope="col">{a.cols.unit}</th>
-                  <th scope="col">{a.cols.affiliation}</th>
-                  <th scope="col">{a.cols.region}</th>
-                  <th scope="col">{a.cols.head}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {associations.map((r) => (
-                  <tr key={r.no}>
-                    <th scope="row" className="!bg-transparent !text-[15px] !font-semibold !normal-case !tracking-normal !text-navy-900">{r.state}</th>
-                    <td>{r.unit}</td>
-                    <td className="font-mono text-[14px]">{r.no}</td>
-                    <td>{a.regions[r.region]}</td>
-                    <td>{r.head}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AssociationsTable
+            rows={units.map((u) => ({
+              id: u.id,
+              state: u.state,
+              unit: u.unitName,
+              no: u.affiliationNumber ?? "",
+              region: u.region,
+              regionLabel: regionLabel(u.region),
+              head: u.head ?? "",
+            }))}
+            regions={present.map((r) => ({ value: r, label: regionLabel(r) }))}
+            labels={{ search: a.search, region: a.region, allRegions: a.allRegions, count: a.count, empty: a.empty, cols: a.cols }}
+          />
           <p className="mt-4 text-sm text-muted">{a.note}</p>
 
           <div className="card mt-12 flex flex-col items-start gap-4 p-7 md:flex-row md:items-center md:justify-between">
@@ -50,7 +52,7 @@ export default async function AssociationsPage({ params }: Props) {
               <h2 className="text-2xl font-bold text-navy-900">{a.ctaTitle}</h2>
               <p className="mt-1 text-ink-soft">{a.ctaBody}</p>
             </div>
-            <a className="btn btn-primary" href={`mailto:${contact.email}`}>{a.ctaButton}</a>
+            <a className="btn btn-primary" href={`mailto:${settings.email}`}>{a.ctaButton}</a>
           </div>
         </div>
       </section>

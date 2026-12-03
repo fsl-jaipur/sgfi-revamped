@@ -48,8 +48,9 @@ export function revalidateSite(req: PayloadRequest) {
   try {
     // Every public page reads from the CMS; the site is small, so refresh it all.
     revalidatePath("/", "layout");
-  } catch {
+  } catch (err) {
     // Outside a Next request (e.g. a CLI script) there is nothing to revalidate.
+    req.payload.logger.warn({ msg: "revalidate skipped", err: String(err) });
   }
 }
 

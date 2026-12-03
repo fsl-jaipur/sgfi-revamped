@@ -1,7 +1,12 @@
 import { getDictionary, href, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
-import { reviews } from "@/lib/site";
+import { getTestimonials } from "@/lib/cms";
 import { CtaBand, PageHeader } from "@/components/ui";
+import { Breadcrumbs, EmptyState } from "@/components/content";
+import { TestimonialCard } from "@/components/Testimonial";
+
+// Kept until SGFI confirms it can go; the homepage now carries the same
+// testimonials in its "Achievements & testimonials" block.
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -15,26 +20,26 @@ export default async function ReviewsPage({ params }: Props) {
   const { locale } = await params;
   const t = getDictionary(locale);
   const r = t.reviews;
+  const list = await getTestimonials(locale);
   return (
     <>
-      <PageHeader eyebrow={r.eyebrow} title={r.title} />
+      <PageHeader
+        eyebrow={r.eyebrow}
+        title={r.title}
+        crumbs={<Breadcrumbs locale={locale} homeLabel={t.common.home} label={t.common.breadcrumb} items={[{ label: t.nav.reviews }]} />}
+      />
       <section className="py-16 md:py-20">
-        <ul className="container-site grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((rv) => (
-            <li key={rv.name} className="card flex flex-col p-6">
-              <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-royal-50 px-3 py-1 text-sm font-semibold text-royal-700">{t.sports[rv.sport]}</span>
-                <span className="text-gold-500" role="img" aria-label={r.starsLabel.replace("{n}", String(rv.stars))}>
-                  {"★".repeat(rv.stars)}
-                  <span className="text-line">{"★".repeat(5 - rv.stars)}</span>
-                </span>
-              </div>
-              <blockquote className="mt-4 flex-1 text-ink-soft" lang="en">“{rv.text}”</blockquote>
-              <p className="mt-5 font-bold text-navy-900">{rv.name}</p>
-              <p className="text-sm text-muted">{rv.place}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="container-site">
+          {list.length === 0 ? (
+            <EmptyState>{t.common.empty}</EmptyState>
+          ) : (
+            <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {list.map((rv) => (
+                <li key={rv.id} className="flex"><TestimonialCard r={rv} starsLabel={r.starsLabel} /></li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
       <CtaBand title={r.ctaTitle} cta={r.ctaButton} to={href(locale, "/register")} />
     </>

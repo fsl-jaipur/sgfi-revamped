@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { buildConfig } from "payload";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import sharp from "sharp";
 import { AuditLog, Files, Media, Users } from "./cms/collections/system";
 import { Downloads, GalleryAlbums, News, Pages, Testimonials, Videos } from "./cms/collections/content";
@@ -24,6 +25,19 @@ export default buildConfig({
   db: mongooseAdapter({ url: process.env.DATABASE_URI || "" }),
   editor: lexicalEditor(),
   sharp,
+  // SMTP when configured (staging/production); otherwise emails are printed to the console.
+  email: process.env.SMTP_HOST
+    ? nodemailerAdapter({
+        defaultFromAddress: process.env.EMAIL_FROM || "no-reply@studentgames.ind.in",
+        defaultFromName: "SGFI website",
+        transportOptions: {
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: Number(process.env.SMTP_PORT) === 465,
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        },
+      })
+    : undefined,
   admin: {
     user: "users",
     importMap: { baseDir: dirname },

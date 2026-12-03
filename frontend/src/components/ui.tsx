@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /** Navy page header used at the top of every inner page. */
-export function PageHeader({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
+export function PageHeader({ eyebrow, title, intro, crumbs }: { eyebrow: string; title: string; intro?: string; crumbs?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden bg-navy-900 text-white">
       <div
@@ -9,7 +9,8 @@ export function PageHeader({ eyebrow, title, intro }: { eyebrow: string; title: 
         aria-hidden
         style={{ background: "radial-gradient(60% 120% at 100% 0%, rgb(33 85 214 / 0.55), transparent 60%)" }}
       />
-      <div className="container-site relative py-14 md:py-20">
+      <div className="container-site relative py-12 md:py-16">
+        {crumbs}
         <p className="eyebrow !text-gold-300">{eyebrow}</p>
         <h1 className="display mt-3 max-w-3xl text-[44px] md:text-[64px]">{title}</h1>
         {intro && <p className="mt-4 max-w-2xl text-lg text-white/80">{intro}</p>}
