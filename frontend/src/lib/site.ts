@@ -40,6 +40,7 @@ export const media = {
   portrait: (name: string) => `${IMG}/leaders/${slug(name)}.jpg`,
 };
 
+
 // TODO(Phase 0 content): replace with figures SGFI has verified (Blueprint §2).
 export const stats = [
   { key: "reviews", value: "4000+" },

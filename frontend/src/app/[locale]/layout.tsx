@@ -18,7 +18,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
@@ -33,13 +39,19 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     logo: `${SITE_URL}${media.logo}`,
     email: settings.email,
     telephone: settings.phone,
-    sameAs: [settings.facebook, settings.instagram, settings.youtube].filter(Boolean),
+    sameAs: [settings.facebook, settings.instagram, settings.youtube].filter(
+      Boolean,
+    ),
   };
+  console.log(orgJsonLd.logo);
 
   return (
     <html lang={locale}>
       <body className="flex min-h-screen flex-col">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        />
         <Header locale={locale} t={t} />
         <main id="main" className="flex-1">
           {children}

@@ -46,3 +46,4 @@ next-env.d.ts
 # CMS uploads (local disk in development; object storage in staging/production)
 /media/
 /files/
+*.sql

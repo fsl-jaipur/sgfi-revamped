@@ -96,7 +96,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary }) {
       </a>
       <div className="container-site flex h-16 items-center gap-4 lg:h-[72px]">
         <Link href={href(locale)} className="flex shrink-0 items-center gap-3" aria-label={`${t.orgShort} — ${n.home}`}>
-          <Image src={media.logo} alt="" width={40} height={40} priority className="size-10 rounded-full bg-white object-contain p-0.5" />
+          <Image src={media.logo} alt="" width={40} height={40} priority className="size-10 rounded-full bg-white object-contain" />
           <span className="leading-tight">
             <span className="block font-display text-xl font-bold tracking-wide">{t.orgShort}</span>
             <span className="hidden text-[11px] text-white/70 sm:block xl:block lg:hidden">{t.orgName}</span>
