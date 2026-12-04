@@ -27,6 +27,16 @@ const TODO = (what: string) => `[SGFI to provide: ${what}]`;
 const imagesDir = path.resolve(process.env.SEED_IMAGES_DIR ?? "../frontend/public/images");
 const log = (m: string) => console.log(`[seed] ${m}`);
 
+/** SPL format cards, English and Hindi side by side (data.json → en/hi.spl.stages). */
+function splStages() {
+  const h = data.hi.spl.stages;
+  return data.en.spl.stages.map((s, i) => ({
+    label: { en: s.label, hi: h[i]?.label },
+    title: { en: s.title, hi: h[i]?.title },
+    body: { en: s.body, hi: h[i]?.body },
+  }));
+}
+
 type PhotoInfo = { alt: { en: string; hi: string }; credit?: string; creditUrl?: string; legacyKey?: string };
 const PHOTOS = photos as unknown as Record<string, PhotoInfo>;
 
@@ -166,7 +176,10 @@ async function seed() {
     venue: { en: TODO("SPL venue"), hi: TODO("SPL स्थल") },
     summary: { en: en.spl.intro, hi: hi.spl.intro },
     body: { en: `${en.spl.p1}\n\n${en.spl.p2}`, hi: `${hi.spl.p1}\n\n${hi.spl.p2}` },
+    stages: splStages(),
   });
+  // Upgrade: the SPL format used to be hard-coded on the site; it is now a CMS field.
+  await Championship.updateOne({ _id: spl, $or: [{ stages: { $exists: false } }, { stages: { $size: 0 } }] }, { $set: { stages: splStages() } });
   log("championships");
 
   // ── Leadership ────────────────────────────────────────────────────────────

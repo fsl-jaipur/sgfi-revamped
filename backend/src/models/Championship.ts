@@ -20,6 +20,18 @@ export const Championship = defineCollection({
     { name: "venue", label: "Venue", type: "text", ...L },
     { name: "summary", label: "Summary", type: "textarea", ...L },
     { name: "body", label: "Details", type: "markdown", ...L },
+    {
+      name: "stages",
+      label: "Format",
+      type: "array",
+      help: "Optional: the stages of the championship (group stage, playoffs, final…), shown as cards.",
+      max: 8,
+      fields: [
+        { name: "label", label: "Label", type: "text", ...L, maxLength: 40, help: "e.g. Stage 1" },
+        { name: "title", label: "Title", type: "text", required: true, ...L, maxLength: 80 },
+        { name: "body", label: "Description", type: "textarea", ...L, maxLength: 400 },
+      ],
+    },
     { name: "cover", label: "Cover image", type: "upload", to: "media" },
     { name: "prospectus", label: "Prospectus", type: "upload", to: "files" },
     { name: "slug", label: "Web address", type: "slug", from: "name" },

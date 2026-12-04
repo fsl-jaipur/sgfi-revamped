@@ -17,6 +17,9 @@ import type {
   Media,
   News,
   Page,
+  PublicPlayer,
+  Rankings,
+  Result,
   SiteSetting,
   StateAssociation,
   Testimonial,
@@ -36,6 +39,9 @@ export type {
   Media,
   News,
   Page,
+  PublicPlayer,
+  Rankings,
+  Result,
   SiteSetting,
   StateAssociation,
   Testimonial,
@@ -106,6 +112,11 @@ export const getGame = cache((slug: string, locale: Locale) => one<Game>("games"
 export const getChampionships = cache((locale: Locale) => list<Championship>("championships", locale));
 export const getChampionship = cache((slug: string, locale: Locale) => one<Championship>("championships", slug, locale));
 export const getCoaches = cache((locale: Locale) => list<CoachesOfficial>("coaches-officials", locale));
+export const getResults = cache((locale: Locale) => list<Result>("results", locale));
+/** Medal tables by state and school, counted by the backend from published results. */
+export const getRankings = cache(async () => (await api<Rankings>("/rankings")) ?? { states: [], schools: [] });
+/** Players whose families agreed to be listed (public fields only). */
+export const getPlayers = cache((locale: Locale) => list<PublicPlayer>("players", locale));
 /** Images that carry a photographer/licence credit, for the photo-credits page. */
 export const getCreditedMedia = cache(async (locale: Locale) => (await list<Media>("media", locale)).filter((m) => m.credit));
 

@@ -4,20 +4,21 @@ import { CalendarDays, FileDown, MapPin, Trophy } from "lucide-react";
 import { getDictionary, href, locales, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { SITE_URL } from "@/lib/site";
-import { absoluteUrl, asDoc, asFile, asMedia, getAlbums, getChampionship, mediaSrc, slugsOf, type Game } from "@/lib/cms";
+import { absoluteUrl, asDoc, asFile, asMedia, getAlbums, getChampionship, getResults, mediaSrc, slugsOf, type Game } from "@/lib/cms";
 import { formatRange } from "@/lib/format";
+import { resultRows } from "@/lib/records";
+import { ResultsTable } from "@/components/ResultsTable";
 import { CtaBand, PageHeader } from "@/components/ui";
 import { Breadcrumbs, CmsImage, Maybe, RichText } from "@/components/content";
 import { StatusBadge } from "@/components/cards";
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
 
-// /championships/spl/ has its own page (fixtures and table); every other
-// championship is rendered from the CMS here.
+// Every championship, SPL included, is rendered from the CMS here.
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const slugs = (await slugsOf("championships")).filter((s) => s !== "spl");
+  const slugs = await slugsOf("championships");
   return locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
@@ -39,6 +40,8 @@ export default async function ChampionshipPage({ params }: Props) {
   const sport = asDoc<Game>(c.sport);
   const prospectus = asFile(c.prospectus);
   const albums = (await getAlbums(locale)).filter((a) => (typeof a.championship === "object" ? a.championship?.id : a.championship) === c.id);
+  const results = resultRows((await getResults(locale)).filter((r) => r.championship?.id === c.id), locale);
+  const stages = c.stages ?? [];
   const dates = formatRange(c.startDate, c.endDate, locale);
 
   // schema.org SportsEvent (Blueprint §11)
@@ -72,7 +75,7 @@ export default async function ChampionshipPage({ params }: Props) {
           <div>
             {c.cover && (
               <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-[14px] bg-navy-800">
-                <CmsImage media={c.cover} fill priority sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" />
+                <CmsImage media={c.cover} fill preload sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" />
               </div>
             )}
             <RichText data={c.body} />
@@ -106,6 +109,37 @@ export default async function ChampionshipPage({ params }: Props) {
           </aside>
         </div>
       </section>
+      {stages.length > 0 && (
+        <section className="py-14 md:py-20">
+          <div className="container-site">
+            <p className="eyebrow">{ct.formatEyebrow}</p>
+            <h2 className="display mt-2 text-[32px] text-navy-900">{ct.formatTitle}</h2>
+            <ol className="mt-8 grid gap-5 md:grid-cols-3">
+              {stages.map((st, i) => (
+                <li key={st.id} className="card p-6">
+                  <p className="text-sm font-semibold text-royal-700">{st.label || String(i + 1)}</p>
+                  <h3 className="mt-1 text-xl font-bold text-navy-900">{st.title}</h3>
+                  {st.body && <p className="mt-2 text-ink-soft">{st.body}</p>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+      {results.length > 0 && (
+        <section className="bg-white py-14 md:py-20">
+          <div className="container-site">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <h2 className="display text-[32px] text-navy-900">{ct.resultsTitle}</h2>
+              <Link href={href(locale, "/results")} className="font-semibold text-royal-700 hover:underline">{ct.allResults}</Link>
+            </div>
+            <ResultsTable
+              rows={results.map((r) => ({ ...r, championship: null }))}
+              labels={{ filter: t.results.filter, all: t.results.all, count: t.results.count, positions: t.results.positions, cols: t.results.cols }}
+            />
+          </div>
+        </section>
+      )}
       {albums.length > 0 && (
         <section className="py-14">
           <div className="container-site">

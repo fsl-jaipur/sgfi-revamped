@@ -65,7 +65,24 @@
       "title": "Student Premier League",
       "intro": "SGFI's flagship inter-zone cricket tournament, played across six regional teams.",
       "p1": "The Student Premier League is a T15 cricket competition where the country's best school and college talent plays in regional colours instead of one school jersey. Six zonal teams, drawn from players across our affiliated units, compete over a five-week season for the SPL trophy.",
-      "p2": "Selection happens through zonal trials run by each affiliated unit. Players who register for cricket with SGFI become eligible for trial call-ups in their region."
+      "p2": "Selection happens through zonal trials run by each affiliated unit. Players who register for cricket with SGFI become eligible for trial call-ups in their region.",
+      "stages": [
+        {
+          "label": "Stage 1",
+          "title": "Group stage",
+          "body": "All six zonal teams play each other once in a single round-robin, with two points for a win. Net run rate breaks ties."
+        },
+        {
+          "label": "Stage 2",
+          "title": "Playoffs",
+          "body": "The top four teams on the points table advance to knockout semi-finals at neutral affiliated-unit grounds."
+        },
+        {
+          "label": "Stage 3",
+          "title": "Final",
+          "body": "Semi-final winners meet in the SPL Final, with the trophy and individual awards presented the same day."
+        }
+      ]
     }
   },
   "hi": {
@@ -134,7 +151,24 @@
       "title": "स्टूडेंट प्रीमियर लीग",
       "intro": "SGFI का प्रमुख अंतर-ज़ोन क्रिकेट टूर्नामेंट, छह क्षेत्रीय टीमों के बीच।",
       "p1": "स्टूडेंट प्रीमियर लीग एक T15 क्रिकेट प्रतियोगिता है जिसमें देश की सर्वश्रेष्ठ स्कूल और कॉलेज प्रतिभाएँ एक स्कूल की जर्सी के बजाय क्षेत्रीय रंगों में खेलती हैं। हमारी संबद्ध इकाइयों के खिलाड़ियों से बनी छह ज़ोनल टीमें पाँच सप्ताह के सीज़न में SPL ट्रॉफ़ी के लिए खेलती हैं।",
-      "p2": "चयन हर संबद्ध इकाई द्वारा आयोजित ज़ोनल ट्रायल से होता है। SGFI में क्रिकेट के लिए पंजीकरण करने वाले खिलाड़ी अपने क्षेत्र के ट्रायल के लिए पात्र हो जाते हैं।"
+      "p2": "चयन हर संबद्ध इकाई द्वारा आयोजित ज़ोनल ट्रायल से होता है। SGFI में क्रिकेट के लिए पंजीकरण करने वाले खिलाड़ी अपने क्षेत्र के ट्रायल के लिए पात्र हो जाते हैं।",
+      "stages": [
+        {
+          "label": "चरण 1",
+          "title": "ग्रुप चरण",
+          "body": "सभी छह ज़ोनल टीमें एक राउंड-रॉबिन में एक-दूसरे से एक बार खेलती हैं; जीत पर दो अंक। बराबरी पर नेट रन रेट से फ़ैसला।"
+        },
+        {
+          "label": "चरण 2",
+          "title": "प्लेऑफ़",
+          "body": "अंक तालिका की शीर्ष चार टीमें तटस्थ मैदानों पर नॉकआउट सेमीफ़ाइनल खेलती हैं।"
+        },
+        {
+          "label": "चरण 3",
+          "title": "फ़ाइनल",
+          "body": "सेमीफ़ाइनल विजेता SPL फ़ाइनल में भिड़ते हैं; ट्रॉफ़ी और व्यक्तिगत पुरस्कार उसी दिन दिए जाते हैं।"
+        }
+      ]
     }
   },
   "contact": {

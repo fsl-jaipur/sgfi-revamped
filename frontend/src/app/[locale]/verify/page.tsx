@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getDictionary, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/meta";
 import { PageHeader } from "@/components/ui";
@@ -20,7 +21,10 @@ export default async function VerifyPage({ params }: Props) {
       <PageHeader eyebrow={t.verify.eyebrow} title={t.verify.title} intro={t.verify.intro} crumbs={<Breadcrumbs locale={locale} homeLabel={t.common.home} label={t.common.breadcrumb} items={[{ label: t.verify.title }]} />} />
       <section className="py-12 md:py-16">
         <div className="container-site max-w-4xl">
-          <VerifySearch t={t} />
+          {/* Suspense: the search reads ?id= from the URL on a statically built page. */}
+          <Suspense>
+            <VerifySearch t={t} locale={locale} />
+          </Suspense>
         </div>
       </section>
     </>

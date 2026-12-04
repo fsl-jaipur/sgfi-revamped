@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/site";
 
 const STATIC = [
   "/", "/about", "/vision-mission", "/leadership", "/state-associations", "/district-associations",
-  "/games", "/championships", "/championships/spl", "/results", "/rankings", "/players",
+  "/games", "/championships", "/results", "/rankings", "/players",
   "/coaches-officials", "/news", "/gallery", "/videos", "/downloads", "/contact",
   "/privacy", "/terms", "/photo-credits", "/reviews", "/register", "/verify",
 ];
@@ -36,14 +36,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     slugsWithDates("championships"),
     slugsWithDates("gallery-albums"),
   ]);
-  const dyn = (base: string, docs: { slug?: string | null; updatedAt: string }[], priority: number, skip: string[] = []) =>
-    docs.filter((d) => d.slug && !skip.includes(d.slug)).map((d) => ({ path: `${base}/${d.slug}`, lastModified: d.updatedAt, priority }));
+  const dyn = (base: string, docs: { slug?: string | null; updatedAt: string }[], priority: number) =>
+    docs.filter((d) => d.slug).map((d) => ({ path: `${base}/${d.slug}`, lastModified: d.updatedAt, priority }));
 
   return [
     ...STATIC.map((path) => ({ path, priority: path === "/" ? 1 : 0.7 })),
     ...dyn("/news", news, 0.6),
     ...dyn("/games", games, 0.5),
-    ...dyn("/championships", champs, 0.6, ["spl"]),
+    ...dyn("/championships", champs, 0.6),
     ...dyn("/gallery", albums, 0.4),
   ].flatMap(entries);
 }

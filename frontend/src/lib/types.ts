@@ -59,7 +59,51 @@ export type Championship = Doc & {
   body: string | null;
   cover: Media | null;
   prospectus: CmsFile | null;
+  /** Format cards (group stage, playoffs, final…). */
+  stages: { id: string; label: string | null; title: string; body: string | null }[];
 };
+
+// ── Athlete records ────────────────────────────────────────────────────────
+export type Position = "gold" | "silver" | "bronze" | "participant";
+
+/** A published result (GET /api/public/results), championship and game resolved. */
+export type Result = Doc & {
+  championship: Championship | null;
+  game: Game | null;
+  event: string;
+  position: Position;
+  athleteName: string;
+  school: string | null;
+  state: string | null;
+  playerId: string | null;
+  certificateId: string | null;
+};
+
+type Ref = { name: string | null; slug: string };
+
+/** A result as the records API returns it (Players, Player Record). */
+export type RecordResult = {
+  id: string;
+  championship: (Ref & { startDate: string | null; level: string | null }) | null;
+  game: Ref | null;
+  event: string | null;
+  position: Position;
+  athleteName: string;
+  school: string | null;
+  state: string | null;
+  playerId: string | null;
+  certificateId: string | null;
+};
+
+/** Public part of a player: never contact details or date of birth. */
+export type PublicPlayer = { playerId: string; name: string; school: string | null; state: string | null; sport: Ref | null };
+
+export type MedalRow = { name: string; gold: number; silver: number; bronze: number; total: number };
+export type Rankings = { states: MedalRow[]; schools: MedalRow[] };
+
+export type VerifyHit =
+  | { kind: "player"; player: PublicPlayer; results: RecordResult[] }
+  | { kind: "certificate"; result: RecordResult };
 
 export type GalleryAlbum = Doc & {
   title: string;

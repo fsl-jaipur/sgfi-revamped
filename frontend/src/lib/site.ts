@@ -47,10 +47,49 @@ export const sports = [
   { key: "langdi", icon: null },
 ] as const;
 
-export const registrationSports = [
-  "kabaddi", "khokho", "gillidanda", "langdi", "cricket", "basketball", "handball", "badminton",
-  "baseball", "wrestling", "judo", "chess", "carrom", "swimming", "tennis", "yoga", "skating", "athletics",
-] as const;
+/** States and union territories for the registration form. The English name is what is stored. */
+export const indianStates: { en: string; hi: string }[] = [
+  { en: "Andhra Pradesh", hi: "आंध्र प्रदेश" },
+  { en: "Arunachal Pradesh", hi: "अरुणाचल प्रदेश" },
+  { en: "Assam", hi: "असम" },
+  { en: "Bihar", hi: "बिहार" },
+  { en: "Chhattisgarh", hi: "छत्तीसगढ़" },
+  { en: "Goa", hi: "गोवा" },
+  { en: "Gujarat", hi: "गुजरात" },
+  { en: "Haryana", hi: "हरियाणा" },
+  { en: "Himachal Pradesh", hi: "हिमाचल प्रदेश" },
+  { en: "Jharkhand", hi: "झारखंड" },
+  { en: "Karnataka", hi: "कर्नाटक" },
+  { en: "Kerala", hi: "केरल" },
+  { en: "Madhya Pradesh", hi: "मध्य प्रदेश" },
+  { en: "Maharashtra", hi: "महाराष्ट्र" },
+  { en: "Manipur", hi: "मणिपुर" },
+  { en: "Meghalaya", hi: "मेघालय" },
+  { en: "Mizoram", hi: "मिज़ोरम" },
+  { en: "Nagaland", hi: "नागालैंड" },
+  { en: "Odisha", hi: "ओडिशा" },
+  { en: "Punjab", hi: "पंजाब" },
+  { en: "Rajasthan", hi: "राजस्थान" },
+  { en: "Sikkim", hi: "सिक्किम" },
+  { en: "Tamil Nadu", hi: "तमिलनाडु" },
+  { en: "Telangana", hi: "तेलंगाना" },
+  { en: "Tripura", hi: "त्रिपुरा" },
+  { en: "Uttar Pradesh", hi: "उत्तर प्रदेश" },
+  { en: "Uttarakhand", hi: "उत्तराखंड" },
+  { en: "West Bengal", hi: "पश्चिम बंगाल" },
+  { en: "Andaman and Nicobar Islands", hi: "अंडमान और निकोबार द्वीपसमूह" },
+  { en: "Chandigarh", hi: "चंडीगढ़" },
+  { en: "Dadra and Nagar Haveli and Daman and Diu", hi: "दादरा और नगर हवेली और दमन और दीव" },
+  { en: "Delhi", hi: "दिल्ली" },
+  { en: "Jammu and Kashmir", hi: "जम्मू और कश्मीर" },
+  { en: "Ladakh", hi: "लद्दाख" },
+  { en: "Lakshadweep", hi: "लक्षद्वीप" },
+  { en: "Puducherry", hi: "पुडुचेरी" },
+];
+
+/** Stored values for the form's gender and board choices; labels come from the dictionary (same order). */
+export const genderValues = ["male", "female", "other"] as const;
+export const boardValues = ["cbse", "icse", "state", "other"] as const;
 
 export const leaders = [
   {
@@ -100,22 +139,3 @@ export const reviews = [
   { name: "Vikram Singh Rathore", place: "Ajmer, Rajasthan", sport: "wrestling", stars: 4, text: "Weight categories were handled fairly and the mat supervision was strict about safety, which as a parent is really what I was watching for. Registration could be a little faster though." },
   { name: "Simran Bhati", place: "Bikaner, Rajasthan", sport: "badminton", stars: 5, text: "Every match was on schedule and the umpiring felt genuinely neutral, even in the close ones. My daughter's already asking when the next SGFI badminton season opens." },
 ] as const;
-
-// Sample record for the verification page; the only ID that resolves.
-export const sampleRecord = {
-  playerId: "SGFI-RJ-2026-000123",
-  certificateIds: ["CERT-2026-000123"],
-  name: "Rohit Meena",
-  initials: "RM",
-  school: "Kendriya Vidyalaya, Jaipur",
-  stateUnit: "Rajasthan",
-  events: 14,
-  medals: { gold: 3, silver: 2, bronze: 1 },
-  history: [
-    { season: "2025–26", event: "SGFI National Kabaddi Championship", result: "Gold" },
-    { season: "2024–25", event: "Rajasthan State Kabaddi Meet", result: "Gold" },
-    { season: "2024–25", event: "SGFI Zonal Qualifiers, Jaipur", result: "Silver" },
-    { season: "2023–24", event: "District Level Kabaddi Tournament", result: "Gold" },
-    { season: "2023–24", event: "School Sports Day, Kendriya Vidyalaya", result: "Bronze" },
-  ],
-} as const;
