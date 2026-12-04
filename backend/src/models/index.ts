@@ -15,6 +15,7 @@ export * from "./DistrictAssociation.js";
 export * from "./Game.js";
 export * from "./Championship.js";
 export * from "./CoachOfficial.js";
+export * from "./Registration.js";
 export * from "./globals.js";
 export { registry, globalRegistry } from "./define.js";
 export type { CollectionDef, GlobalDef, Field } from "./define.js";

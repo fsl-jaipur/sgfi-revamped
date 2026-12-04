@@ -64,3 +64,74 @@ export async function removeUpload(kind: Kind, doc: { filename?: string; storage
 export function fileUrl(kind: Kind, doc: { filename: string; url?: string | null }) {
   return doc.url || `/uploads/${kind}/${encodeURIComponent(doc.filename)}`;
 }
+
+// ── Private files (registration photos) ────────────────────────────────────
+// Never public: on Cloudinary they are "authenticated" assets (no public URL);
+// on disk they live in PRIVATE_UPLOAD_DIR, which is not served. Staff read them
+// through the admin API (readPrivate), which streams the bytes.
+// storageId says where a file is: "local:<folder>/<name>" or "cloudinary:<publicId>:<format>".
+
+const privateRoot = path.resolve(env.privateUploadDir);
+
+export async function savePrivate(folder: "registrations", filename: string, buf: Buffer): Promise<string> {
+  if (!useCloudinary) {
+    await fs.mkdir(path.join(privateRoot, folder), { recursive: true });
+    await fs.writeFile(path.join(privateRoot, folder, filename), buf);
+    return `local:${folder}/${filename}`;
+  }
+  const result = await new Promise<{ public_id: string; format: string }>((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        { folder: `${FOLDER}/${folder}`, public_id: path.basename(filename, path.extname(filename)), resource_type: "image", type: "authenticated", overwrite: false },
+        (err, res) => (err || !res ? reject(err ?? new Error("Cloudinary upload failed")) : resolve(res)),
+      )
+      .end(buf);
+  });
+  return `cloudinary:${result.public_id}:${result.format}`;
+}
+
+function localPath(storageId: string) {
+  const file = path.resolve(privateRoot, storageId.slice("local:".length));
+  if (!file.startsWith(privateRoot + path.sep)) throw new Error("Invalid file id.");
+  return file;
+}
+
+function cloudinaryParts(storageId: string) {
+  const rest = storageId.slice("cloudinary:".length);
+  const cut = rest.lastIndexOf(":");
+  return { publicId: rest.slice(0, cut), format: rest.slice(cut + 1) };
+}
+
+/** The file's bytes, or null if it is gone. */
+export async function readPrivate(storageId: string): Promise<Buffer | null> {
+  try {
+    if (storageId.startsWith("local:")) return await fs.readFile(localPath(storageId));
+    if (storageId.startsWith("cloudinary:")) {
+      const { publicId, format } = cloudinaryParts(storageId);
+      // A download link valid for one minute, used only by this server.
+      const url = cloudinary.utils.private_download_url(publicId, format, {
+        type: "authenticated",
+        resource_type: "image",
+        expires_at: Math.floor(Date.now() / 1000) + 60,
+      });
+      const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+    }
+  } catch (err) {
+    console.warn(`[storage] could not read ${storageId}:`, err instanceof Error ? err.message : err);
+  }
+  return null;
+}
+
+/** Deletes a private file. Never throws. */
+export async function removePrivate(storageId: string) {
+  try {
+    if (storageId.startsWith("local:")) await fs.rm(localPath(storageId), { force: true });
+    else if (storageId.startsWith("cloudinary:")) {
+      const { publicId } = cloudinaryParts(storageId);
+      await cloudinary.uploader.destroy(publicId, { resource_type: "image", type: "authenticated", invalidate: true });
+    }
+  } catch (err) {
+    console.warn(`[storage] could not delete ${storageId}:`, err instanceof Error ? err.message : err);
+  }
+}

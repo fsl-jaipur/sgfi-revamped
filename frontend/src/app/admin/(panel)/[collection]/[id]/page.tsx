@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, Trash2 } from "lucide-react";
 import { api, ApiError, uploadUrl, type FieldErrors } from "../../../_lib/api";
@@ -9,32 +9,37 @@ import { useMeta } from "../../../_lib/meta";
 import { FieldInput, UploadForm, blank } from "../../../_lib/fields";
 import { SITE_PATHS, type Values } from "../../../_lib/types";
 
+const savedText = (status?: string | null) =>
+  status === "draft" ? "Draft saved. It isn't on the website." : "Saved. The website updates in a few seconds.";
+
 export default function EditPage() {
   const { collection, id } = useParams<{ collection: string; id: string }>();
   const { collections } = useMeta();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const def = collections.find((c) => c.slug === collection);
   const isNew = id === "new";
   const [values, setValues] = useState<Values | null>(isNew && def ? blank(def.fields) : null);
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  // After a create, the page moves to the new record's URL with ?saved=<status>; say so there.
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(() => {
+    const saved = searchParams.get("saved");
+    return saved ? { tone: "ok", text: savedText(saved) } : null;
+  });
   const [busy, setBusy] = useState(false);
 
-  // After a create, the page moves to the new record's URL; say so there.
+  // Drop ?saved= from the address bar so a reload doesn't repeat the message.
   useEffect(() => {
-    if (new URLSearchParams(location.search).get("saved")) {
-      setMessage({ tone: "ok", text: "Saved. The website updates in a few seconds." });
-      history.replaceState(null, "", location.pathname);
-    }
-  }, []);
+    if (searchParams.get("saved")) history.replaceState(null, "", location.pathname);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!def || isNew) return;
     api<{ doc: Values }>(`/admin/${def.slug}/${id}`).then((r) => setValues(r.doc), (e: Error) => setMessage({ tone: "error", text: e.message }));
   }, [def, id, isNew]);
 
-  if (!def) return <p>Not found, or you don&apos;t have access.</p>;
+  if (!def || (isNew && def.noCreate)) return <p>Not found, or you don&apos;t have access.</p>;
   const back = (
     <Link href={`/admin/${def.slug}/`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-royal-700">
       <ArrowLeft size={18} aria-hidden /> {def.label}
@@ -67,8 +72,8 @@ export default function EditPage() {
         : await api<{ doc: Values }>(`/admin/${def.slug}/${id}`, { method: "PATCH", json: body });
       setValues(r.doc);
       setPassword("");
-      setMessage({ tone: "ok", text: status === "draft" ? "Draft saved. It isn't on the website." : "Saved. The website updates in a few seconds." });
-      if (isNew) router.replace(`/admin/${def.slug}/${r.doc.id}/?saved=1`);
+      setMessage({ tone: "ok", text: savedText(status) });
+      if (isNew) router.replace(`/admin/${def.slug}/${r.doc.id}/?saved=${status ?? "1"}`);
     } catch (e) {
       if (e instanceof ApiError) {
         setErrors(e.errors);
@@ -121,6 +126,14 @@ export default function EditPage() {
           <img src={preview} alt="" className="max-h-72 w-auto rounded-[10px] border border-line object-contain" />
         )}
         {preview && def.upload === "document" && <a href={preview} className="font-semibold text-royal-700 underline">{values.filename}</a>}
+        {def.privatePhoto && typeof values.photo === "string" && (
+          <figure>
+            {/* Private file: loaded through the signed-in API, never a public URL. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/backend${values.photo}`} alt={`Photo of ${String(values[def.titleField] ?? "")}`} className="max-h-60 w-auto rounded-[10px] border border-line object-contain" />
+            <figcaption className="field-hint">Photo sent with the registration. Visible to admins only.</figcaption>
+          </figure>
+        )}
         {def.fields.map((f) => (
           <FieldInput key={f.name} field={f} value={values[f.name]} onChange={(v) => setValues((s) => ({ ...s!, [f.name]: v }))} errors={errors} path={f.name} />
         ))}

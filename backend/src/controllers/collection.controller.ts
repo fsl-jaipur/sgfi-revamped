@@ -5,9 +5,12 @@ import { validateFields } from "../services/validate.js";
 import { toAdmin } from "../services/serialize.js";
 import { audit, titleOf } from "../services/audit.js";
 import { revalidateSite } from "../services/revalidate.js";
-import { fileUrl, removeUpload } from "../services/storage.js";
+import { fileUrl, removePrivate, removeUpload } from "../services/storage.js";
 
 // Admin CRUD for every collection, driven by the model's field list.
+
+/** Whether a change to this collection must refresh the public site. */
+const showsOnSite = (def: CollectionDef) => !def.private || Boolean(def.publicView);
 
 export function entryFor(req: Request) {
   const entry = registry.get(String(req.params.collection));
@@ -79,6 +82,8 @@ export async function getOne(req: Request, res: Response) {
   if (!doc) return void res.status(404).json({ error: "Not found." });
   const out = toAdmin(doc as any, def.fields);
   if (def.upload) out.url = fileUrl(def.upload === "image" ? "media" : "files", doc as any);
+  // Private photo: the admin panel loads it through the API (via /backend), never a public URL.
+  if (def.privatePhoto) out.photo = (doc as any).photoId ? `/api/admin/${def.slug}/${String((doc as any)._id)}/photo` : null;
   res.json({ doc: out });
 }
 
@@ -97,12 +102,14 @@ async function prepare(def: CollectionDef, body: Record<string, unknown>, isCrea
 
 export async function create(req: Request, res: Response) {
   const { def, model } = entryFor(req);
-  if (def.readOnly || def.upload) return void res.status(405).json({ error: def.upload ? "Upload a file instead." : "Read-only." });
+  if (def.readOnly || def.upload || def.noCreate) {
+    return void res.status(405).json({ error: def.upload ? "Upload a file instead." : def.noCreate ? "These arrive from the website." : "Read-only." });
+  }
   const { data, errors } = await prepare(def, req.body ?? {}, true);
   if (Object.keys(errors).length) return void res.status(400).json({ error: "Please fix the highlighted fields.", errors });
   const doc = await model.create(data);
   await audit(req.user, "create", def.slug, String(doc._id), titleOf(doc.toObject(), def.titleField));
-  if (!def.private) revalidateSite();
+  if (showsOnSite(def)) revalidateSite();
   res.status(201).json({ doc: toAdmin(doc.toObject(), def.fields) });
 }
 
@@ -119,7 +126,7 @@ export async function update(req: Request, res: Response) {
   if (Object.keys(errors).length) return void res.status(400).json({ error: "Please fix the highlighted fields.", errors });
   const doc = await model.findByIdAndUpdate(req.params.id, { $set: data }, { new: true, runValidators: true }).lean();
   await audit(req.user, "update", def.slug, String(req.params.id), titleOf(doc as any, def.titleField));
-  if (!def.private) revalidateSite();
+  if (showsOnSite(def)) revalidateSite();
   res.json({ doc: toAdmin(doc as any, def.fields) });
 }
 
@@ -138,7 +145,8 @@ export async function remove(req: Request, res: Response) {
   if (def.upload) {
     await removeUpload(def.upload === "image" ? "media" : "files", doc as any);
   }
+  if (def.privatePhoto && (doc as any).photoId) await removePrivate((doc as any).photoId);
   await audit(req.user, "delete", def.slug, String(req.params.id), titleOf(doc as any, def.titleField));
-  if (!def.private) revalidateSite();
+  if (showsOnSite(def)) revalidateSite();
   res.json({ ok: true });
 }

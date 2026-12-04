@@ -27,7 +27,7 @@ export interface CollectionDef {
   slug: string;
   label: string;
   singular: string;
-  group: "Content" | "Federation" | "Media" | "Admin";
+  group: "Athletes" | "Content" | "Federation" | "Media" | "Admin";
   /** Field shown as the row title in the admin list. */
   titleField: string;
   listColumns: string[];
@@ -43,6 +43,12 @@ export interface CollectionDef {
   upload?: "image" | "document";
   /** Not editable from the admin panel (audit log). */
   readOnly?: boolean;
+  /** Records arrive from the public site (registrations): staff edit and delete, never create. */
+  noCreate?: boolean;
+  /** Private, but the site shows selected fields (players): changes still refresh the site. */
+  publicView?: boolean;
+  /** Each record may carry a private photo (services/storage.ts savePrivate), shown only to staff. */
+  privatePhoto?: boolean;
   /** Extra public-API filter applied to every list (e.g. active units only). */
   publicFilter?: Record<string, unknown>;
 }

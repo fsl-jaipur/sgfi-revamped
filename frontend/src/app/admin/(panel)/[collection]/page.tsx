@@ -37,7 +37,7 @@ export default function ListPage() {
           <p className="eyebrow">{def.group}</p>
           <h1 className="display mt-1 text-[40px] text-navy-900">{def.label}</h1>
         </div>
-        {!def.readOnly && (
+        {!def.readOnly && !def.noCreate && (
           <Link href={`/admin/${def.slug}/new/`} className="btn btn-primary">
             <Plus size={18} aria-hidden /> {def.upload ? "Upload" : `New ${def.singular.toLowerCase()}`}
           </Link>

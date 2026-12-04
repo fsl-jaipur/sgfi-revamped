@@ -7,7 +7,7 @@ import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { MetaProvider, useMeta } from "../_lib/meta";
 import { api } from "../_lib/api";
 
-const GROUPS = ["Content", "Federation", "Media", "Admin"];
+const GROUPS = ["Athletes", "Content", "Federation", "Media", "Admin"];
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { user, collections, globals } = useMeta();
@@ -60,7 +60,16 @@ function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/admin/account/" className="inline-flex min-h-11 items-center text-[15px] text-ink-soft hover:text-navy-900">
             {user.name} · <span className="ml-1 rounded-full bg-royal-50 px-2 text-sm font-semibold capitalize text-royal-700">{user.role}</span>
           </Link>
-          <button type="button" className="btn btn-outline !min-h-11" onClick={async () => { await api("/auth/logout", { method: "POST" }); location.href = "/admin/login/"; }}>
+          <button
+            type="button"
+            className="btn btn-outline !min-h-11"
+            onClick={async () => {
+              await api("/auth/logout", { method: "POST" });
+              // A full page load, so nothing from the signed-in session stays in memory.
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+              location.href = "/admin/login/";
+            }}
+          >
             <LogOut size={16} aria-hidden /> Sign out
           </button>
         </header>

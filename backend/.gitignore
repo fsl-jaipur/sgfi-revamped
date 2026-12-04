@@ -1,6 +1,7 @@
 node_modules/
 dist/
 uploads/
+uploads-private/
 .env
 .env.*
 !.env.example

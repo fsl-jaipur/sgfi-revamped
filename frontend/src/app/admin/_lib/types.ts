@@ -26,6 +26,10 @@ export type CollectionDef = {
   upload?: "image" | "document";
   readOnly?: boolean;
   private?: boolean;
+  /** Records arrive from the website (registrations): edit and delete only. */
+  noCreate?: boolean;
+  /** Records may carry a private photo, returned by GET as `photo` (an API path). */
+  privatePhoto?: boolean;
 };
 
 export type GlobalDef = { slug: string; label: string; group: string; access: "content" | "admin"; fields: Field[] };

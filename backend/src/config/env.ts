@@ -17,6 +17,8 @@ export const env = {
   frontendUrl: (process.env.FRONTEND_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   revalidateSecret: process.env.REVALIDATE_SECRET ?? "",
   uploadDir: process.env.UPLOAD_DIR ?? "uploads",
+  /** Private files (registration photos) in development. Never served publicly. */
+  privateUploadDir: process.env.PRIVATE_UPLOAD_DIR ?? "uploads-private",
   /** Cloudinary account: either CLOUDINARY_URL (cloudinary://<key>:<secret>@<cloud>) or the
    *  three separate variables. When set, uploads go to Cloudinary instead of uploadDir. */
   cloudinaryUrl: process.env.CLOUDINARY_URL ?? "",

@@ -63,6 +63,6 @@ export const SiteSettings = defineGlobal({
     { name: "facebook", label: "Facebook", type: "url" },
     { name: "instagram", label: "Instagram", type: "url" },
     { name: "youtube", label: "YouTube", type: "url" },
-    { name: "contactRecipients", label: "Contact-form recipients", type: "text", help: "Comma-separated. Defaults to the email above." },
+    { name: "contactRecipients", label: "Email recipients", type: "text", help: "Who receives contact-form messages and new registrations. Comma-separated. Defaults to the email above." },
   ],
 });

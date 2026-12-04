@@ -3,7 +3,8 @@ import * as collection from "../controllers/collection.controller.js";
 import * as globals from "../controllers/global.controller.js";
 import { uploadFile, uploadMedia } from "../controllers/upload.controller.js";
 import { meta } from "../controllers/meta.controller.js";
-import { requireCsrfHeader, requireStaff } from "../middleware/auth.js";
+import { photo as registrationPhoto } from "../controllers/registration.controller.js";
+import { requireAdmin, requireCsrfHeader, requireStaff } from "../middleware/auth.js";
 import { uploadDocument, uploadImage } from "../middleware/upload.js";
 import { registry } from "../models/define.js";
 
@@ -23,6 +24,7 @@ function collectionAccess(req: Request, res: Response, next: NextFunction) {
 adminRoutes.get("/meta", meta);
 adminRoutes.post("/media/upload", uploadImage, uploadMedia);
 adminRoutes.post("/files/upload", uploadDocument, uploadFile);
+adminRoutes.get("/registrations/:id/photo", requireAdmin, registrationPhoto);
 adminRoutes.get("/globals/:slug", globals.adminGet);
 adminRoutes.put("/globals/:slug", globals.adminPut);
 adminRoutes.get("/:collection", collectionAccess, collection.list);
