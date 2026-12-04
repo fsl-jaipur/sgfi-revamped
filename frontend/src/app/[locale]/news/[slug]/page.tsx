@@ -68,7 +68,7 @@ export default async function NewsPostPage({ params }: Props) {
         <div className="container-site max-w-3xl">
           {post.cover && (
             <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-[14px] bg-navy-800">
-              <CmsImage media={post.cover} fill priority sizes="(min-width: 800px) 736px, 100vw" className="object-cover" />
+              <CmsImage media={post.cover} fill preload sizes="(min-width: 800px) 736px, 100vw" className="object-cover" />
             </div>
           )}
           <RichText data={post.body} />

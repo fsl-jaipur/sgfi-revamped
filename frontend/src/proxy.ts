@@ -20,7 +20,7 @@ function preferredLocale(header: string | null): Locale {
 // Every public page lives under /en/ or /hi/. A request without a locale
 // prefix ("/" or "/about/") is sent to the visitor's language with a 307:
 // temporary, because the answer depends on the Accept-Language header.
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // Work on the raw URL: NextURL re-applies the trailingSlash setting when serialised.
   const url = new URL(request.url);
   const { pathname } = url;

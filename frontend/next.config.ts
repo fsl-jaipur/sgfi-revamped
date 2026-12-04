@@ -24,19 +24,23 @@ const WEEK = 60 * 60 * 24 * 7;
 const nextConfig: NextConfig = {
   trailingSlash: true,
   // API and proxy paths must not get a trailing-slash redirect, so Next's
-  // automatic redirect is off and src/middleware.ts adds the slash to public pages.
+  // automatic redirect is off and src/proxy.ts adds the slash to public pages.
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,
   experimental: {
     // The site's CSS is small (~27 KB); inlining it removes five render-blocking
     // requests, which was the largest delay before the hero renders on mobile.
     inlineCss: true,
+    // The registration form sends an optional photo (up to 2 MB) through a server action.
+    serverActions: { bodySizeLimit: "3mb" },
   },
   images: {
     // Uploads are on Cloudinary in staging/production (the backend returns full
     // https URLs); in development they come through the /uploads proxy below.
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" }],
     formats: ["image/avif", "image/webp"],
+    // 75 is next/image's default; the homepage hero sits under a dark overlay at 70.
+    qualities: [70, 75],
     deviceSizes: [390, 640, 828, 1080, 1280, 1600, 1920],
     imageSizes: [48, 96, 160, 256, 384],
     minimumCacheTTL: WEEK,

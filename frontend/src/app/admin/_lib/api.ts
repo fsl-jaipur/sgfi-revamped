@@ -27,6 +27,8 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   const body = (await res.json().catch(() => ({}))) as { error?: string; errors?: FieldErrors };
   if (!res.ok) {
     if (res.status === 401 && typeof window !== "undefined" && !location.pathname.startsWith("/admin/login")) {
+      // Session expired: a full page load to the login screen (this is not a component, so no router).
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       location.href = `/admin/login/?next=${encodeURIComponent(location.pathname)}`;
     }
     throw new ApiError(res.status, body.error ?? `Request failed (${res.status})`, body.errors);

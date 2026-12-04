@@ -71,7 +71,7 @@ export default async function HomePage({ params }: Props) {
     <>
       {/* Hero: athlete photography under a navy wash (Blueprint §2) */}
       <section className="relative isolate overflow-hidden bg-navy-950 text-white">
-        {heroSrc && <Image src={heroSrc} alt="" fill priority sizes="100vw" quality={70} className="-z-20 object-cover object-center opacity-70" />}
+        {heroSrc && <Image src={heroSrc} alt="" fill preload fetchPriority="high" sizes="100vw" quality={70} className="-z-20 object-cover object-center opacity-70" />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/30" aria-hidden />
         <div className="container-site flex min-h-[560px] flex-col justify-center py-20 md:min-h-[640px]">
           {home.heroEyebrow && <p className="eyebrow !text-gold-300">{home.heroEyebrow}</p>}

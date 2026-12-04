@@ -213,13 +213,20 @@ function loadDoc(kind: string, id: string) {
 
 function UploadInput({ field, value, onChange, errors, path }: Props & { field: Extract<Field, { type: "upload" }> }) {
   const id = useId();
-  const [doc, setDoc] = useState<UploadDoc | null>(null);
+  // The loaded record is kept with the id it belongs to, so a changed or cleared
+  // value never shows the previous file.
+  const [loaded, setLoaded] = useState<{ id: string; doc: UploadDoc | null } | null>(null);
   const [options, setOptions] = useState<{ id: string; title: string }[]>([]);
   const [mode, setMode] = useState<"none" | "pick" | "upload">("none");
   useEffect(() => {
-    if (value) loadDoc(field.to, value).then(setDoc);
-    else setDoc(null);
+    if (!value) return;
+    let live = true;
+    loadDoc(field.to, value).then((d) => live && setLoaded({ id: value, doc: d }));
+    return () => {
+      live = false;
+    };
   }, [value, field.to]);
+  const doc = value && loaded && loaded.id === value ? loaded.doc : null;
   useEffect(() => {
     if (mode === "pick") loadOptions(field.to).then(setOptions);
   }, [mode, field.to]);

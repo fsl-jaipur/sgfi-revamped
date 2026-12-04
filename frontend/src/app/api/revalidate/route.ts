@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const secret = process.env.REVALIDATE_SECRET ?? "";
   const given = request.headers.get("x-revalidate-secret") ?? "";
   if (!secret || !same(given, secret)) return Response.json({ ok: false }, { status: 401 });
-  revalidateTag(CMS_TAG);
+  revalidateTag(CMS_TAG, { expire: 0 }); // expire now: the next visit gets fresh content
   revalidatePath("/", "layout");
   return Response.json({ ok: true, at: new Date().toISOString() });
 }

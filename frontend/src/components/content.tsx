@@ -75,7 +75,7 @@ type ImgProps = {
   media: unknown;
   sizes: string;
   className?: string;
-  priority?: boolean;
+  preload?: boolean;
   fill?: boolean;
   width?: number;
   height?: number;
@@ -83,12 +83,12 @@ type ImgProps = {
 };
 
 /** A CMS upload through next/image (AVIF/WebP, responsive). Renders nothing if missing. */
-export function CmsImage({ media, sizes, className, priority, fill, width, height, alt }: ImgProps) {
+export function CmsImage({ media, sizes, className, preload, fill, width, height, alt }: ImgProps) {
   const m = asMedia(media);
   const src = mediaSrc(m);
   if (!m || !src) return null;
   const text = alt ?? m.alt ?? "";
-  if (fill) return <Image src={src} alt={text} fill sizes={sizes} priority={priority} className={className} />;
+  if (fill) return <Image src={src} alt={text} fill sizes={sizes} preload={preload} className={className} />;
   return (
     <Image
       src={src}
@@ -96,7 +96,7 @@ export function CmsImage({ media, sizes, className, priority, fill, width, heigh
       width={width ?? m.width ?? 1200}
       height={height ?? m.height ?? 900}
       sizes={sizes}
-      priority={priority}
+      preload={preload}
       className={className}
     />
   );
