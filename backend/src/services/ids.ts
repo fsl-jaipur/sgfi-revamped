@@ -9,7 +9,7 @@ const Counter =
   mongoose.model<{ _id: string; seq: number }>("counters", new Schema({ _id: String, seq: { type: Number, default: 0 } }, { versionKey: false }), "counters");
 
 async function next(key: string): Promise<number> {
-  const doc = await Counter.findOneAndUpdate({ _id: key }, { $inc: { seq: 1 } }, { upsert: true, new: true }).lean();
+  const doc = await Counter.findOneAndUpdate({ _id: key }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: "after" }).lean();
   return doc!.seq;
 }
 

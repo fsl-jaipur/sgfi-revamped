@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=.env dist/server.js",
     "seed": "tsx --env-file-if-exists=.env src/seed/seed.ts",
     "admin": "tsx --env-file-if-exists=.env src/seed/admin.ts",
+    "seed:demo": "tsx --env-file-if-exists=.env src/seed/demo-certificates.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
