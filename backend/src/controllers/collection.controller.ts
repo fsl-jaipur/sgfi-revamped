@@ -1,11 +1,13 @@
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
+import type { Model } from "mongoose";
 import { registry, type CollectionDef, type Field } from "../models/define.js";
 import { validateFields } from "../services/validate.js";
 import { toAdmin } from "../services/serialize.js";
 import { audit, titleOf } from "../services/audit.js";
 import { revalidateSite } from "../services/revalidate.js";
 import { fileUrl, removePrivate, removeUpload } from "../services/storage.js";
+import { hooks, type SaveContext } from "../services/hooks.js";
 
 // Admin CRUD for every collection, driven by the model's field list.
 
@@ -87,6 +89,12 @@ export async function getOne(req: Request, res: Response) {
   res.json({ doc: out });
 }
 
+/** Runs the collection's `after` hook; when it changed something, returns the document as stored now. */
+async function afterSave(def: CollectionDef, model: Model<any>, doc: Record<string, any>, ctx: SaveContext) {
+  const note = await hooks[def.slug]?.after?.(doc, ctx);
+  return { doc: note ? ((await model.findById(doc._id).lean()) as Record<string, any>) : doc, note };
+}
+
 async function prepare(def: CollectionDef, body: Record<string, unknown>, isCreate: boolean) {
   const errors: Record<string, string> = {};
   const data = validateFields(def.fields, body, errors);
@@ -107,10 +115,13 @@ export async function create(req: Request, res: Response) {
   }
   const { data, errors } = await prepare(def, req.body ?? {}, true);
   if (Object.keys(errors).length) return void res.status(400).json({ error: "Please fix the highlighted fields.", errors });
-  const doc = await model.create(data);
-  await audit(req.user, "create", def.slug, String(doc._id), titleOf(doc.toObject(), def.titleField));
+  const ctx: SaveContext = { existing: null, user: req.user };
+  await hooks[def.slug]?.before?.(data, ctx);
+  const created = await model.create(data);
+  await audit(req.user, "create", def.slug, String(created._id), titleOf(created.toObject(), def.titleField));
+  const { doc, note } = await afterSave(def, model, created.toObject(), ctx);
   if (showsOnSite(def)) revalidateSite();
-  res.status(201).json({ doc: toAdmin(doc.toObject(), def.fields) });
+  res.status(201).json({ doc: toAdmin(doc, def.fields), note });
 }
 
 export async function update(req: Request, res: Response) {
@@ -124,10 +135,13 @@ export async function update(req: Request, res: Response) {
     if (admins <= 1) errors.role = "This is the last admin. Make someone else an admin first.";
   }
   if (Object.keys(errors).length) return void res.status(400).json({ error: "Please fix the highlighted fields.", errors });
-  const doc = await model.findByIdAndUpdate(req.params.id, { $set: data }, { new: true, runValidators: true }).lean();
-  await audit(req.user, "update", def.slug, String(req.params.id), titleOf(doc as any, def.titleField));
+  const ctx: SaveContext = { existing: existing as Record<string, any>, user: req.user };
+  await hooks[def.slug]?.before?.(data, ctx);
+  const updated = await model.findByIdAndUpdate(req.params.id, { $set: data }, { new: true, runValidators: true }).lean();
+  await audit(req.user, "update", def.slug, String(req.params.id), titleOf(updated as any, def.titleField));
+  const { doc, note } = await afterSave(def, model, updated as any, ctx);
   if (showsOnSite(def)) revalidateSite();
-  res.json({ doc: toAdmin(doc as any, def.fields) });
+  res.json({ doc: toAdmin(doc, def.fields), note });
 }
 
 export async function remove(req: Request, res: Response) {

@@ -18,7 +18,7 @@ export default async function ResultsPage({ params }: Props) {
   const { locale } = await params;
   const t = getDictionary(locale);
   const r = t.results;
-  const rows = resultRows(await getResults(locale), locale);
+  const rows = resultRows(await getResults(locale), locale, t.rankings.genders);
   return (
     <>
       <PageHeader eyebrow={r.eyebrow} title={r.title} intro={r.intro} crumbs={<Breadcrumbs locale={locale} homeLabel={t.common.home} label={t.common.breadcrumb} items={[{ label: r.title }]} />} />

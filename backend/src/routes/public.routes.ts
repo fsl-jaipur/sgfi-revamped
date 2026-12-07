@@ -10,6 +10,8 @@ publicRoutes.get("/globals/:slug", publicGet);
 publicRoutes.get("/players", records.players);
 publicRoutes.get("/rankings", records.rankings);
 publicRoutes.get("/verify/:id", rateLimit({ windowMs: 60 * 1000, max: 30, message: "rate" }), records.verify);
+publicRoutes.get("/certificates/:id", rateLimit({ windowMs: 60 * 1000, max: 30, message: "rate" }), records.certificate);
+publicRoutes.get("/championships/:slug/participants", records.participants);
 publicRoutes.get("/:collection", content.list);
 publicRoutes.get("/:collection/slugs", content.slugs);
 publicRoutes.get("/:collection/:slug", content.bySlug);

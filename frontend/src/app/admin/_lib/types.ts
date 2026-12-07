@@ -1,6 +1,6 @@
 // Mirrors backend/src/models/define.ts (sent by GET /api/admin/meta).
 
-type Base = { name: string; label: string; help?: string; required?: boolean };
+type Base = { name: string; label: string; help?: string; required?: boolean; readOnly?: boolean };
 
 export type Field =
   | (Base & { type: "text" | "textarea" | "markdown" | "email" | "url"; localized?: boolean; maxLength?: number; pattern?: string })

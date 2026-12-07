@@ -113,6 +113,8 @@ async function seed() {
     if (!email || !password) throw new Error("Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD to create the first admin.");
     await User.create({ email: email.toLowerCase(), name: "SGFI Admin", role: "admin", passwordHash: await bcrypt.hash(password, 12) });
     log(`created admin ${email}`);
+  } else {
+    log("users already exist, so SEED_ADMIN_EMAIL was not used (to add or reset an admin: npm run admin)");
   }
 
   // ── Media ─────────────────────────────────────────────────────────────────

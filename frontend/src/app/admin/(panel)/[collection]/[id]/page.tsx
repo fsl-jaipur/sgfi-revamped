@@ -68,11 +68,12 @@ export default function EditPage() {
     const body: Values = { ...values, ...(status ? { status } : {}), ...(def.slug === "users" && password ? { password } : {}) };
     try {
       const r = isNew
-        ? await api<{ doc: Values }>(`/admin/${def.slug}`, { method: "POST", json: body })
-        : await api<{ doc: Values }>(`/admin/${def.slug}/${id}`, { method: "PATCH", json: body });
+        ? await api<{ doc: Values; note?: string }>(`/admin/${def.slug}`, { method: "POST", json: body })
+        : await api<{ doc: Values; note?: string }>(`/admin/${def.slug}/${id}`, { method: "PATCH", json: body });
       setValues(r.doc);
       setPassword("");
-      setMessage({ tone: "ok", text: savedText(status) });
+      // The backend may add a note about what the save set off (e.g. a Player ID issued).
+      setMessage({ tone: "ok", text: r.note ? `${savedText(status)} ${r.note}` : savedText(status) });
       if (isNew) router.replace(`/admin/${def.slug}/${r.doc.id}/?saved=${status ?? "1"}`);
     } catch (e) {
       if (e instanceof ApiError) {

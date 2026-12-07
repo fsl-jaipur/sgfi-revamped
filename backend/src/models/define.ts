@@ -8,7 +8,14 @@ import mongoose, { Schema, type SchemaDefinition } from "mongoose";
 // Text fields marked `localized` are stored as { en, hi }; English is required
 // when the field is, Hindi falls back to English on the site.
 
-type Base = { name: string; label: string; help?: string; required?: boolean };
+type Base = {
+  name: string;
+  label: string;
+  help?: string;
+  required?: boolean;
+  /** Filled in by the backend (IDs, references): shown in the admin, never taken from a request. */
+  readOnly?: boolean;
+};
 
 export type Field =
   | (Base & { type: "text" | "textarea" | "markdown" | "email" | "url"; localized?: boolean; maxLength?: number; pattern?: string; unique?: boolean })

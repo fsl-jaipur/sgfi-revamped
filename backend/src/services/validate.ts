@@ -130,6 +130,8 @@ function one(f: Field, raw: unknown, path: string, errors: Errors, whole: Record
 export function validateFields(fields: Field[], body: Record<string, unknown>, errors: Errors = {}, prefix = ""): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const f of fields) {
+    // System fields keep their stored value: leaving the key out means $set doesn't touch it.
+    if (f.readOnly) continue;
     const path = prefix ? `${prefix}.${f.name}` : f.name;
     out[f.name] = one(f, body[f.name], path, errors, body);
   }

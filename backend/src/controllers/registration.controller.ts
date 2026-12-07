@@ -3,12 +3,11 @@ import { imageSize } from "image-size";
 import { Game } from "../models/Game.js";
 import { BOARDS, GENDERS, Registration } from "../models/Registration.js";
 import { registry } from "../models/define.js";
-import { SiteSettings } from "../models/globals.js";
 import { safeName } from "../middleware/upload.js";
 import { validateFields } from "../services/validate.js";
 import { readPrivate, removePrivate, savePrivate } from "../services/storage.js";
-import { sendMail } from "../services/mailer.js";
-import { env } from "../config/env.js";
+import { notifyStaff } from "../services/mailer.js";
+import { referenceOf } from "../services/ids.js";
 
 // Athlete registration from the site's Register page (multipart: the fields
 // below + an optional "photo"). The site's server action posts here; the
@@ -88,7 +87,7 @@ export async function submit(req: Request, res: Response) {
     if (photoId) await removePrivate(photoId);
     throw err;
   }
-  const reference = `REG-${String(doc._id).slice(-6).toUpperCase()}`;
+  const reference = referenceOf("REG", doc._id);
   await Registration.updateOne({ _id: doc._id }, { $set: { reference } });
 
   // Tell SGFI. The registration is already saved, so a mail problem is only logged.
@@ -98,29 +97,22 @@ export async function submit(req: Request, res: Response) {
   res.status(201).json({ ok: true, reference });
 }
 
-async function notify(reference: string, v: Record<string, string>, sport: string, hasPhoto: boolean) {
-  const settings = (await SiteSettings.findOne({ _key: "site-settings" }).lean()) as Record<string, any> | null;
-  const to = settings?.contactRecipients || env.contactTo || settings?.email;
-  if (!to) return;
-  const escape = (x: string) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const rows: [string, string][] = [
-    ["Reference", reference],
-    ["Athlete", v.fullName],
-    ["Date of birth", v.dob],
-    ["Sport", sport],
-    ["School", v.school],
-    ["State / district", `${v.state} / ${v.district}`],
-    ["Parent / guardian", `${v.guardianName}, ${v.guardianPhone}`],
-    ["Email", v.email || "—"],
-    ["Photo", hasPhoto ? "attached in the admin panel" : "none"],
-  ];
-  const link = `${env.frontendUrl}/admin/registrations/`;
-  await sendMail({
-    to,
+function notify(reference: string, v: Record<string, string>, sport: string, hasPhoto: boolean) {
+  return notifyStaff({
+    subject: `New registration ${reference}: ${v.fullName} (${sport})`,
+    adminPath: "registrations/",
     replyTo: v.email || undefined,
-    subject: `[SGFI website] New registration ${reference}: ${v.fullName} (${sport})`,
-    text: `${rows.map(([k, x]) => `${k}: ${x}`).join("\n")}\n\nOpen in the admin panel: ${link}`,
-    html: `<table>${rows.map(([k, x]) => `<tr><th align="left">${k}</th><td>${escape(x)}</td></tr>`).join("")}</table><p><a href="${link}">Open in the admin panel</a></p>`,
+    rows: [
+      ["Reference", reference],
+      ["Athlete", v.fullName],
+      ["Date of birth", v.dob],
+      ["Sport", sport],
+      ["School", v.school],
+      ["State / district", `${v.state} / ${v.district}`],
+      ["Parent / guardian", `${v.guardianName}, ${v.guardianPhone}`],
+      ["Email", v.email || "—"],
+      ["Photo", hasPhoto ? "attached in the admin panel" : "none"],
+    ],
   });
 }
 

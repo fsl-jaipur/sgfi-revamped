@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Medal } from "lucide-react";
 import type { MedalRow, Position } from "@/lib/types";
 
@@ -24,8 +25,8 @@ export function MedalBadge({ position, label }: { position: Position; label: str
 
 type MedalLabels = { rank: string; name: string; gold: string; silver: string; bronze: string; total: string };
 
-/** A medal table (states or schools), already ordered by the backend. */
-export function MedalTable({ rows, labels, caption }: { rows: MedalRow[]; labels: MedalLabels; caption: string }) {
+/** A medal table (states, schools or athletes), already ordered by the backend. `link` turns a name into a link. */
+export function MedalTable<R extends MedalRow>({ rows, labels, caption, link }: { rows: R[]; labels: MedalLabels; caption: string; link?: (row: R) => string | null }) {
   return (
     <div className="card table-wrap">
       <table className="data-table">
@@ -41,16 +42,21 @@ export function MedalTable({ rows, labels, caption }: { rows: MedalRow[]; labels
           </tr>
         </thead>
         <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.name}>
+          {rows.map((r, i) => {
+            const to = link?.(r);
+            return (
+            <tr key={`${r.name}-${i}`}>
               <td className="tabular-nums text-muted">{i + 1}</td>
-              <th scope="row" className="whitespace-normal text-left font-semibold text-navy-900">{r.name}</th>
+              <th scope="row" className="whitespace-normal text-left font-semibold text-navy-900">
+                {to ? <Link href={to} className="text-royal-700 hover:underline">{r.name}</Link> : r.name}
+              </th>
               <td className="text-right tabular-nums">{r.gold}</td>
               <td className="text-right tabular-nums">{r.silver}</td>
               <td className="text-right tabular-nums">{r.bronze}</td>
               <td className="text-right font-bold tabular-nums text-navy-900">{r.total}</td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

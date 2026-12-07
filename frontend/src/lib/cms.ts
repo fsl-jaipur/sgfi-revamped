@@ -18,6 +18,7 @@ import type {
   News,
   Page,
   PublicPlayer,
+  Participants,
   Rankings,
   Result,
   SiteSetting,
@@ -40,6 +41,7 @@ export type {
   News,
   Page,
   PublicPlayer,
+  Participants,
   Rankings,
   Result,
   SiteSetting,
@@ -113,8 +115,16 @@ export const getChampionships = cache((locale: Locale) => list<Championship>("ch
 export const getChampionship = cache((slug: string, locale: Locale) => one<Championship>("championships", slug, locale));
 export const getCoaches = cache((locale: Locale) => list<CoachesOfficial>("coaches-officials", locale));
 export const getResults = cache((locale: Locale) => list<Result>("results", locale));
-/** Medal tables by state and school, counted by the backend from published results. */
-export const getRankings = cache(async () => (await api<Rankings>("/rankings")) ?? { states: [], schools: [] });
+/** Medal tables by state, school and athlete (all results), counted by the backend from published results. */
+export const getRankings = cache(
+  async (locale: Locale) =>
+    (await api<Rankings>(`/rankings?locale=${locale}`)) ?? { states: [], schools: [], athletes: [], filters: { games: [], ageGroups: [], genders: [], levels: [] } },
+);
+/** Confirmed entries of a championship, by category. */
+export const getParticipants = cache(
+  async (slug: string, locale: Locale) =>
+    (await api<Participants>(`/championships/${encodeURIComponent(slug)}/participants?locale=${locale}`, { allow404: true })) ?? { categories: [] },
+);
 /** Players whose families agreed to be listed (public fields only). */
 export const getPlayers = cache((locale: Locale) => list<PublicPlayer>("players", locale));
 /** Images that carry a photographer/licence credit, for the photo-credits page. */

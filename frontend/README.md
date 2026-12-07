@@ -88,20 +88,21 @@ used by the header and footer) from `src/app/[locale]/layout.tsx`.
 | `getStateAssociations` · `getDistrictAssociations` | `/api/public/state-associations` · `/district-associations` |
 | `getCreditedMedia` | `/api/public/media` (images with a credit) |
 | `getResults` | `/api/public/results` (published results only) |
-| `getRankings` | `/api/public/rankings` (medal tables by state and school) |
+| `getRankings` | `/api/public/rankings` (medal tables by state, school and athlete, and the filter values) |
+| `getParticipants(slug)` | `/api/public/championships/:slug/participants` (confirmed entries by category; names only with consent) |
 | `getPlayers` | `/api/public/players` (only players marked "show on website"; name, ID, school, state, sport) |
 | `slugsOf` · `slugsWithDates` | `/api/public/:collection/slugs` (static generation, sitemap) |
 
 | Page | Content from the backend | Status |
 | --- | --- | --- |
-| Home `/` | homepage, championships, news, games, gallery albums, testimonials | ✅ CMS |
+| Home `/` | homepage, championships, news, games, gallery albums, testimonials; **Latest results** (medals of the newest championship with results) and the state medal tally from `getResults` · `getRankings` | ✅ CMS |
 | About · Vision & Mission · Privacy · Terms | `getPage` (`about`, `vision-mission`, `privacy`, `terms`) | ✅ CMS |
 | Leadership | `getLeaders` | ✅ CMS |
 | State Associations | `getStateAssociations` + settings | ✅ CMS |
 | District Associations | `getDistrictAssociations` | ✅ CMS (empty until SGFI adds units) |
 | Coaches & Officials | `getCoaches` | ✅ CMS (empty until added) |
 | Games · Game detail | `getGames` · `getGame`, `getChampionships` | ✅ CMS |
-| Championships · Championship detail (SPL included) | `getChampionships` · `getChampionship` (with its format stages), `getAlbums`, `getResults` (this championship's results) | ✅ CMS |
+| Championships · Championship detail (SPL included) | `getChampionships` · `getChampionship` (format stages, schedule, categories, entry deadline), `getParticipants`, `getAlbums`, `getResults` (this championship's results); the entry form posts to the backend (below). Regenerated at least hourly so the form closes after the deadline | ✅ CMS + form |
 | News · News post | `getNews` · `getNewsPost` | ✅ CMS |
 | Gallery · Album | `getAlbums` · `getAlbum` | ✅ CMS |
 | Videos · Downloads · Reviews | `getVideos` · `getDownloads` · `getTestimonials` | ✅ CMS |
@@ -109,9 +110,9 @@ used by the header and footer) from `src/app/[locale]/layout.tsx`.
 | Contact | settings (phone, WhatsApp, email, address, map); the form posts to the backend (below) | ✅ CMS + form |
 | Register as Athlete | settings (WhatsApp, email), `getGames` (the Sport list); the form posts to the backend (below) | ✅ CMS + form |
 | Results | `getResults`, grouped by championship, with a championship filter | ✅ CMS (empty until results are published) |
-| Rankings | `getRankings` | ✅ CMS (counted from published results) |
+| Rankings | `getRankings` for the first view; the sport, age group, gender and level filters fetch `/backend/api/public/rankings?…` in the browser (a filter shows only when it has two or more values) | ✅ CMS (counted from published results) |
 | Players | `getPlayers`, searchable in the browser; "View record" opens Player Record | ✅ CMS (empty until players are listed) |
-| Player Record `/verify/` | `lookupRecord` server action (below); `/verify/?id=…` searches straight away | ✅ backend |
+| Player Record `/verify/` | `lookupRecord` server action (below); `/verify/?id=…` searches straight away (the certificate QR code opens this); certificate IDs link to the PDF at `/backend/api/public/certificates/:id` | ✅ backend |
 | `sitemap.xml` | `slugsWithDates` for news, games, championships, albums | ✅ CMS |
 
 ### Calls that send data
@@ -120,6 +121,7 @@ used by the header and footer) from `src/app/[locale]/layout.tsx`.
 | --- | --- | --- |
 | Contact form (`src/app/[locale]/contact/actions.ts`, a server action) | `POST BACKEND_URL/api/contact` | validated in the browser, again in the action, again in the backend; honeypot; 3 messages per IP per 10 min |
 | Registration form (`src/app/[locale]/register/actions.ts`, a server action) | `POST BACKEND_URL/api/registrations` (multipart, optional photo ≤ 2 MB) | checked in the browser, then by the backend, which saves it for the admin panel and emails SGFI; shows the family a reference (`REG-…`); errors come back as codes shown in English or Hindi; 5 per IP per hour |
+| Championship entry form (`src/app/[locale]/championships/[slug]/actions.ts`, a server action) | `POST BACKEND_URL/api/entries` (JSON) | Player ID + date of birth, category, mobile, optional email; the backend checks identity, category gender and age, the deadline and duplicates; shows a reference (`ENT-…`); no fee; 10 per IP per hour |
 | Player Record search (`src/app/[locale]/verify/actions.ts`, a server action) | `GET BACKEND_URL/api/public/verify/:id` | exact Player ID (`SGFI-RJ-2026-000123`) or Certificate ID (`CERT-2026-000123`) only, never Aadhaar; not cached; forwards the visitor's IP; 30 searches per IP per minute |
 | Backend → site | `POST /api/revalidate` with header `x-revalidate-secret` | expires the content cache; 401 without the secret |
 
@@ -140,7 +142,8 @@ sends the user to the login page.
 | Image and document fields | `POST /admin/media/upload` · `/admin/files/upload` (multipart), `GET /admin/media/:id` (preview), `GET /admin/:collection?limit=200` ("Choose existing") |
 | Homepage · Site settings | `GET` / `PUT /admin/globals/:slug` |
 | Athletes → Players (admins) · Results (editors) | the generic list / edit / new calls above; a result shows on the site once published |
-| Athletes → Registrations (admins) | list / open / `PATCH` (status, notes) / `DELETE`; the photo is an `<img>` of `GET /admin/registrations/:id/photo` (no "New" button: records come from the website) |
+| Athletes → Registrations (admins) | list / open / `PATCH` (status, notes) / `DELETE`; the photo is an `<img>` of `GET /admin/registrations/:id/photo` (no "New" button: records come from the website). Setting **Registered** creates the player and issues the Player ID; the save message shows it |
+| Athletes → Entries (admins) | the generic list / edit calls; confirm or decline entries from the website |
 
 ## Project layout
 
@@ -151,7 +154,7 @@ src/
       page.tsx           home (hero, stats, championships, news, games, testimonials… from the CMS)
       about/ vision-mission/ privacy/ terms/      rich-text pages from the CMS
       leadership/ state-associations/ district-associations/ coaches-officials/
-      games/[slug]/ championships/[slug]/   (SPL is a championship like any other)
+      games/[slug]/ championships/[slug]/   (SPL is a championship like any other; entry form + actions.ts)
       news/[slug]/ gallery/[album]/ videos/ downloads/ reviews/ photo-credits/
       contact/           page + actions.ts (server action → backend)
       register/          form + actions.ts (server action → backend, saved for the admin panel)
@@ -165,6 +168,7 @@ src/
   components/          Header ("More" menu), Footer, PageHeader/Breadcrumbs, cards, filters,
                        Lightbox, LiteYouTube, LazyMap, ContactForm, RegisterForm, CmsPage,
                        VerifySearch, ResultsTable, PlayersList, records (MedalBadge, MedalTable),
+                       RankingsBoard (filters), EntryForm,
                        SportIcon/GameIcon (built-in game icons)
     record-demo/       animated "Player ID → certificate" demo (Stageshow; see REHEARSAL.md)
   i18n/
@@ -215,7 +219,7 @@ Fonts are self-hosted via Fontsource: Barlow Condensed (display), Source Sans 3
 - **Player record:** searches by Player ID or Certificate ID only. Aadhaar search
   removed (Blueprint §3, §12).
 - **Certificates:** the browser-side generator that let anyone print a certificate for
-  any name has been removed. Certificates will be issued by the server in Phase 2.
+  any name has been removed. The backend now issues them as PDFs from published results.
 - **Registration:** Aadhaar field removed. (Since then the form has been connected:
   registrations are saved for the admin panel; see above.)
 - SEO basics: canonical + hreflang, Open Graph, JSON-LD organisation, `sitemap.xml`, `robots.txt`.
@@ -224,11 +228,13 @@ Fonts are self-hosted via Fontsource: Barlow Condensed (display), Source Sans 3
 
 - **Not built yet:** automated tests and CI (no workflow in `.github/`), per-page share
   images, a full accessibility audit (Phase 1, parts 4–6, deferred).
-- **Athlete records are entered by hand:** an admin adds each Player (with
-  their SGFI Player ID) and editors add Results. Issuing Player IDs automatically
-  from approved registrations, OTP sign-in, payments and QR certificates come in
-  Phase 2. A player appears on the Players page only when "show on website" is
-  ticked (the family's consent); results show the athlete's name once published.
+- **Phase 2, built:** Player IDs issued on approving a registration, championship
+  categories, deadlines, schedules and online entry (no fee), participant lists,
+  certificate PDFs with a QR code, rankings by sport, age group, gender and level,
+  and the homepage results block. Results are still entered by editors.
+- **Phase 2, not built yet:** payments (fees, receipts, gateway), OTP sign-in for
+  families, bulk result upload. A player appears on the Players page only when
+  "show on website" is ticked (the family's consent).
 - **Before registrations go live:** SGFI's Privacy Policy must say how
   registration data and photos are used and kept; set SMTP on the backend so
   SGFI is emailed about each one (they are saved either way).
@@ -245,5 +251,5 @@ Fonts are self-hosted via Fontsource: Barlow Condensed (display), Source Sans 3
 | --- | --- |
 | 0 | Clean-up and foundation |
 | 1 | All 16 blueprint pages, CMS, SEO, performance, content migration |
-| 2 | Player ID, registration + payments, championships, results, rankings, QR certificates |
+| 2 | Player ID, championships and entries, results, rankings, QR certificates (built); payments (later) |
 | 3 | State/district/school/academy/coach/official portals, notifications, analytics, mobile API |

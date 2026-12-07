@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
-import { BadgeCheck, Search } from "lucide-react";
+import { BadgeCheck, FileDown, Search } from "lucide-react";
 import { href, type Dictionary, type Locale } from "@/i18n/config";
 import { lookupRecord, type VerifyResult } from "@/app/[locale]/verify/actions";
 import { MedalBadge } from "@/components/records";
-import { RECORD_ID } from "@/lib/records";
+import { certificateHref, eventLabel, RECORD_ID } from "@/lib/records";
 import type { RecordResult, VerifyHit } from "@/lib/types";
 
 type Labels = Dictionary["verify"];
 type Positions = Dictionary["results"]["positions"];
+type Genders = Dictionary["rankings"]["genders"];
 
 /**
  * Player Record search by exact Player ID or Certificate ID (never Aadhaar).
@@ -85,10 +86,10 @@ export function VerifySearch({ t, locale }: { t: Dictionary; locale: Locale }) {
       <div aria-live="polite" aria-busy={pending}>
         {!pending && result && result.status !== "found" && <p className="card p-6 text-ink-soft">{v[result.status]}</p>}
         {!pending && result?.status === "found" && result.hit.kind === "player" && (
-          <PlayerCard hit={result.hit} labels={v} positions={t.results.positions} locale={locale} />
+          <PlayerCard hit={result.hit} labels={v} positions={t.results.positions} genders={t.rankings.genders} locale={locale} />
         )}
         {!pending && result?.status === "found" && result.hit.kind === "certificate" && (
-          <CertificateCard result={result.hit.result} labels={v} positions={t.results.positions} locale={locale} />
+          <CertificateCard result={result.hit.result} labels={v} positions={t.results.positions} genders={t.rankings.genders} locale={locale} />
         )}
       </div>
     </div>
@@ -127,7 +128,7 @@ function ChampionshipLink({ r, locale }: { r: RecordResult; locale: Locale }) {
   );
 }
 
-function PlayerCard({ hit, labels: v, positions, locale }: { hit: Extract<VerifyHit, { kind: "player" }>; labels: Labels; positions: Positions; locale: Locale }) {
+function PlayerCard({ hit, labels: v, positions, genders, locale }: { hit: Extract<VerifyHit, { kind: "player" }>; labels: Labels; positions: Positions; genders: Genders; locale: Locale }) {
   const { player, results } = hit;
   const count = (p: "gold" | "silver" | "bronze") => results.filter((r) => r.position === p).length;
   const [g, s, b] = [count("gold"), count("silver"), count("bronze")];
@@ -171,10 +172,16 @@ function PlayerCard({ hit, labels: v, positions, locale }: { hit: Extract<Verify
                     <td className="whitespace-normal"><ChampionshipLink r={r} locale={locale} /></td>
                     <td>
                       {r.game?.name && <span className="block text-sm text-muted">{r.game.name}</span>}
-                      {r.event ?? "—"}
+                      {eventLabel(r, genders) || "—"}
                     </td>
                     <td><MedalBadge position={r.position} label={positions[r.position]} /></td>
-                    <td className="font-mono text-sm">{r.certificateId ?? "—"}</td>
+                    <td className="font-mono text-sm">
+                      {r.certificateId ? (
+                        <a href={certificateHref(r.certificateId)} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-royal-700 hover:underline" aria-label={`${v.download}: ${r.certificateId}`}>
+                          <FileDown size={15} aria-hidden /> {r.certificateId}
+                        </a>
+                      ) : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -186,7 +193,7 @@ function PlayerCard({ hit, labels: v, positions, locale }: { hit: Extract<Verify
   );
 }
 
-function CertificateCard({ result: r, labels: v, positions, locale }: { result: RecordResult; labels: Labels; positions: Positions; locale: Locale }) {
+function CertificateCard({ result: r, labels: v, positions, genders, locale }: { result: RecordResult; labels: Labels; positions: Positions; genders: Genders; locale: Locale }) {
   return (
     <article className="card overflow-hidden">
       <header className="flex flex-wrap items-center gap-4 border-b border-line bg-navy-900 p-6 text-white">
@@ -202,10 +209,17 @@ function CertificateCard({ result: r, labels: v, positions, locale }: { result: 
         <div className="flex flex-wrap items-center gap-3">
           <MedalBadge position={r.position} label={positions[r.position]} />
           <span className="text-ink-soft">
-            {[r.game?.name, r.event].filter(Boolean).join(" · ")}
+            {[r.game?.name, eventLabel(r, genders)].filter(Boolean).join(" · ")}
           </span>
         </div>
         <p><ChampionshipLink r={r} locale={locale} /></p>
+        {r.certificateId && (
+          <p>
+            <a href={certificateHref(r.certificateId)} target="_blank" rel="noopener" className="btn btn-primary">
+              <FileDown size={18} aria-hidden /> {v.download}
+            </a>
+          </p>
+        )}
       </div>
       <Facts
         items={[

@@ -61,16 +61,30 @@ export type Championship = Doc & {
   prospectus: CmsFile | null;
   /** Format cards (group stage, playoffs, final…). */
   stages: { id: string; label: string | null; title: string; body: string | null }[];
+  /** Groups athletes enter; `bornOnOrAfter` is the age limit. */
+  categories: ChampionshipCategory[];
+  /** Online entries: shown until the end of `entryDeadline` (India time). */
+  entriesOpen: boolean;
+  entryDeadline: string | null;
+  schedule: { id: string; date: string; time: string | null; title: string; venue: string | null }[];
 };
+
+export type ChampionshipCategory = { id: string; name: string; gender: "boys" | "girls" | "open"; bornOnOrAfter: string | null };
+
+/** Confirmed entries per category; names only for players listed on the site. */
+export type Participants = { categories: { id: string; name: string; total: number; athletes: { name: string; school: string | null; state: string | null }[] }[] };
 
 // ── Athlete records ────────────────────────────────────────────────────────
 export type Position = "gold" | "silver" | "bronze" | "participant";
+export type ResultGender = "boys" | "girls" | "mixed";
 
 /** A published result (GET /api/public/results), championship and game resolved. */
 export type Result = Doc & {
   championship: Championship | null;
   game: Game | null;
   event: string;
+  ageGroup: string | null;
+  gender: ResultGender | null;
   position: Position;
   athleteName: string;
   school: string | null;
@@ -84,9 +98,11 @@ type Ref = { name: string | null; slug: string };
 /** A result as the records API returns it (Players, Player Record). */
 export type RecordResult = {
   id: string;
-  championship: (Ref & { startDate: string | null; level: string | null }) | null;
+  championship: (Ref & { startDate: string | null; endDate: string | null; level: string | null; venue: string | null }) | null;
   game: Ref | null;
   event: string | null;
+  ageGroup: string | null;
+  gender: ResultGender | null;
   position: Position;
   athleteName: string;
   school: string | null;
@@ -99,7 +115,9 @@ export type RecordResult = {
 export type PublicPlayer = { playerId: string; name: string; school: string | null; state: string | null; sport: Ref | null };
 
 export type MedalRow = { name: string; gold: number; silver: number; bronze: number; total: number };
-export type Rankings = { states: MedalRow[]; schools: MedalRow[] };
+export type AthleteRow = MedalRow & { playerId: string | null; state: string | null };
+export type RankingFilters = { games: { slug: string; name: string | null }[]; ageGroups: string[]; genders: ResultGender[]; levels: Championship["level"][] };
+export type Rankings = { states: MedalRow[]; schools: MedalRow[]; athletes: AthleteRow[]; filters: RankingFilters };
 
 export type VerifyHit =
   | { kind: "player"; player: PublicPlayer; results: RecordResult[] }

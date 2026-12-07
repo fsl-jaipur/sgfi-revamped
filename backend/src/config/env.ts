@@ -15,6 +15,8 @@ export const env = {
   jwtSecret: required("JWT_SECRET", isProd ? undefined : "dev-only-secret-change-me"),
   /** Public site; the backend calls its /api/revalidate after every content change. */
   frontendUrl: (process.env.FRONTEND_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  /** Public address printed in certificate QR codes; defaults to FRONTEND_URL. */
+  siteUrl: (process.env.SITE_URL || process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, ""),
   revalidateSecret: process.env.REVALIDATE_SECRET ?? "",
   uploadDir: process.env.UPLOAD_DIR ?? "uploads",
   /** Private files (registration photos) in development. Never served publicly. */

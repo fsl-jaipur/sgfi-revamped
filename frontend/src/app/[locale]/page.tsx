@@ -11,6 +11,8 @@ import {
   getGames,
   getHomepage,
   getNews,
+  getRankings,
+  getResults,
   getTestimonials,
   mediaSrc,
   type Championship,
@@ -22,6 +24,9 @@ import { ChampionshipCard, NewsCard } from "@/components/cards";
 import { TestimonialCard } from "@/components/Testimonial";
 import { RecordDemo } from "@/components/record-demo/RecordDemo";
 import { GameIcon } from "@/components/GameIcon";
+import { ResultsTable } from "@/components/ResultsTable";
+import { MedalTable } from "@/components/records";
+import { resultRows } from "@/lib/records";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -43,14 +48,19 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   const t = getDictionary(locale);
   const h = t.home;
-  const [home, news, champs, games, testimonials, albums] = await Promise.all([
+  const [home, news, champs, games, testimonials, albums, results, rankings] = await Promise.all([
     getHomepage(locale),
     getNews(locale),
     getChampionships(locale),
     getGames(locale),
     getTestimonials(locale),
     getAlbums(locale),
+    getResults(locale),
+    getRankings(locale),
   ]);
+  // Latest results: the medal winners of the most recent championship with published results.
+  const rows = resultRows(results, locale, t.rankings.genders);
+  const latest = rows.filter((row) => row.championship?.id === rows[0]?.championship?.id && row.position !== "participant").slice(0, 6);
 
   const featured = (home.featuredChampionships ?? []).map((c) => asDoc<Championship>(c)).filter((c): c is Championship => Boolean(c));
   const upcoming = (featured.length ? featured : champs.filter((c) => c.status !== "completed")).slice(0, 3);
@@ -113,6 +123,28 @@ export default async function HomePage({ params }: Props) {
                 <li key={c.id} className="flex"><ChampionshipCard c={c} locale={locale} /></li>
               ))}
             </ul>
+          </div>
+        </section>
+      )}
+
+      {/* Latest results and medal tally */}
+      {latest.length > 0 && (
+        <section className="border-t border-line bg-white py-20 md:py-24">
+          <div className="container-site">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading eyebrow={h.resultsEyebrow} title={h.resultsTitle} />
+              <MoreLink to={href(locale, "/results")}>{h.resultsAll}</MoreLink>
+            </div>
+            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+              <ResultsTable rows={latest} labels={{ filter: t.results.filter, all: t.results.all, count: t.results.count, positions: t.results.positions, cols: t.results.cols }} />
+              {rankings.states.length > 0 && (
+                <div>
+                  <h3 className="mb-4 text-2xl font-bold text-navy-900">{h.tallyTitle}</h3>
+                  <MedalTable rows={rankings.states.slice(0, 5)} labels={t.rankings.cols} caption={h.tallyTitle} />
+                  <p className="mt-4"><MoreLink to={href(locale, "/rankings")}>{h.rankingsAll}</MoreLink></p>
+                </div>
+              )}
+            </div>
           </div>
         </section>
       )}

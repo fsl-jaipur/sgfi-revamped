@@ -324,6 +324,16 @@ export function FieldInput(props: Props) {
   const id = useId();
   const err = errors[path];
   const described = err ? `${id}-err` : undefined;
+  // Filled in by the backend (Player ID, references): shown, not edited.
+  if (field.readOnly) {
+    return (
+      <div>
+        <p className="field-label">{field.label}</p>
+        <p className="font-mono text-[15px] font-semibold text-navy-900">{value ? String(value) : "—"}</p>
+        <Help field={field} />
+      </div>
+    );
+  }
   switch (field.type) {
     case "text":
     case "textarea":
