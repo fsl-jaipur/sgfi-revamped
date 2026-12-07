@@ -110,13 +110,13 @@ export function RecordDemo() {
             </section>
 
             <section className="sr-cert" data-target="certificate" data-in={s.step >= 4 || undefined}>
-              <div className="sr-cert__head" style={{ ['--i' as string]: 0 }}>
+              <div className="sr-cert__head">
                 <span className="sr-cert__mark">
                   <Icon name="star" size={14} filled />
                 </span>
                 <span className="sr-strong">Certificate of Merit</span>
               </div>
-              <div className="sr-cert__body" style={{ ['--i' as string]: 1 }}>
+              <div className="sr-cert__body">
                 <svg className="sr-qr" viewBox={`-2 -2 ${QR_SIZE + 4} ${QR_SIZE + 4}`} role="img" aria-label="QR code linking to the certificate's verification page">
                   <rect x={-2} y={-2} width={QR_SIZE + 4} height={QR_SIZE + 4} fill="#fff" />
                   <path d={QR_PATH} fill="currentColor" shapeRendering="crispEdges" />
@@ -132,7 +132,7 @@ export function RecordDemo() {
                   </div>
                 </div>
               </div>
-              <div className="sr-status" style={{ ['--i' as string]: 2 }} data-verified={s.verified || undefined}>
+              <div className="sr-status" data-verified={s.verified || undefined}>
                 <Check on={s.verified} pending={!s.verified} size={14} />
                 <Roll variant="fade">{s.verified ? 'Verified by SGFI' : 'Issuing'}</Roll>
               </div>

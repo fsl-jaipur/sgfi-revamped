@@ -136,8 +136,11 @@
     transform: translateY(8px);
     will-change: transform;
     transition: opacity 0.6s ease, transform 0.9s var(--sr-ease);
-    transition-delay: calc(0.45s + var(--i) * 70ms);
+    transition-delay: 0.45s;
   }
+  /* Head, body, then status arrive 70 ms apart. */
+  .sr-cert > :nth-child(2) { transition-delay: 0.52s; }
+  .sr-cert > :nth-child(3) { transition-delay: 0.59s; }
   .sr-cert[data-in] > * { opacity: 1; transform: translateY(0); transition-timing-function: ease, var(--sr-land); }
 
   .sr-cert__head { display: flex; align-items: center; gap: 10px; }

@@ -4,11 +4,7 @@ import Link from "next/link";
 export function PageHeader({ eyebrow, title, intro, crumbs }: { eyebrow: string; title: string; intro?: string; crumbs?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden bg-navy-900 text-white">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-60"
-        aria-hidden
-        style={{ background: "radial-gradient(60% 120% at 100% 0%, rgb(33 85 214 / 0.55), transparent 60%)" }}
-      />
+      <div className="page-header-glow pointer-events-none absolute inset-0 opacity-60" aria-hidden />
       <div className="container-site relative py-12 md:py-16">
         {crumbs}
         <p className="eyebrow !text-gold-300">{eyebrow}</p>

@@ -63,6 +63,10 @@ body {
 }
 
 @layer components {
+  /* Royal glow in the top-right corner of the navy page header. */
+  .page-header-glow {
+    background: radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--color-royal-600) 55%, transparent), transparent 60%);
+  }
   .container-site {
     width: 100%;
     max-width: 1200px;
